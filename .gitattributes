@@ -1,0 +1,29 @@
+* text=auto
+*.bat   text eol=crlf
+*.cmd   text eol=crlf
+*.sh    text eol=lf
+*.cs    text
+*.c     text
+*.cpp   text
+*.h     text
+*.py    text
+*.json  text
+*.md    text
+*.txt   text
+*.cmake text
+# Unity's text assets: let Unity's own line endings through untouched.
+*.meta       text eol=lf
+*.unity      text eol=lf
+*.asset      text eol=lf
+*.anim       text eol=lf
+*.controller text eol=lf
+*.prefab     text eol=lf
+*.mat        text eol=lf
+# Binary: the baked rig, its sidecar and the built native library.
+*.rigexec binary
+*.rigmesh binary
+*.npz     binary
+*.dll     binary
+*.pdb     binary
+*.exe     binary
+*.png     binary

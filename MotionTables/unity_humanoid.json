@@ -1,0 +1,226 @@
+{
+ "about": "The Biped template's deform joints as Unity's HumanBodyBones, for the Humanoid Avatar the importer builds on a proxy skeleton from the rig's rest joints. A finger's _001 joint sits mid-palm, so its _002 is the proximal phalanx; the thumb's _001 is its root. pelvis, spine_0/2/4/5, neck_base and neck_1..3 are left out: Unity's humanoid has no place for them.",
+ "source": "Unity Humanoid",
+ "bones": [
+  {
+   "human": "Hips",
+   "joint": "hips_def"
+  },
+  {
+   "human": "Spine",
+   "joint": "spine_1_def"
+  },
+  {
+   "human": "Chest",
+   "joint": "spine_3_def"
+  },
+  {
+   "human": "UpperChest",
+   "joint": "chest_def"
+  },
+  {
+   "human": "Neck",
+   "joint": "neck_0_def"
+  },
+  {
+   "human": "Head",
+   "joint": "skull_def"
+  },
+  {
+   "human": "Jaw",
+   "joint": "jaw_def"
+  },
+  {
+   "human": "LeftEye",
+   "joint": "eye_l_def"
+  },
+  {
+   "human": "RightEye",
+   "joint": "eye_r_def"
+  },
+  {
+   "human": "LeftUpperLeg",
+   "joint": "thigh_l_def"
+  },
+  {
+   "human": "LeftLowerLeg",
+   "joint": "knee_l_def"
+  },
+  {
+   "human": "LeftFoot",
+   "joint": "ankle_l_def"
+  },
+  {
+   "human": "LeftToes",
+   "joint": "ball_l_def"
+  },
+  {
+   "human": "LeftShoulder",
+   "joint": "clavicle_l_def"
+  },
+  {
+   "human": "LeftUpperArm",
+   "joint": "shoulder_l_def"
+  },
+  {
+   "human": "LeftLowerArm",
+   "joint": "elbow_l_def"
+  },
+  {
+   "human": "LeftHand",
+   "joint": "wrist_l_def"
+  },
+  {
+   "human": "LeftThumbProximal",
+   "joint": "thumb_001_l_def"
+  },
+  {
+   "human": "LeftThumbIntermediate",
+   "joint": "thumb_002_l_def"
+  },
+  {
+   "human": "LeftThumbDistal",
+   "joint": "thumb_003_l_def"
+  },
+  {
+   "human": "LeftIndexProximal",
+   "joint": "index_002_l_def"
+  },
+  {
+   "human": "LeftIndexIntermediate",
+   "joint": "index_003_l_def"
+  },
+  {
+   "human": "LeftIndexDistal",
+   "joint": "index_004_l_def"
+  },
+  {
+   "human": "LeftMiddleProximal",
+   "joint": "middle_002_l_def"
+  },
+  {
+   "human": "LeftMiddleIntermediate",
+   "joint": "middle_003_l_def"
+  },
+  {
+   "human": "LeftMiddleDistal",
+   "joint": "middle_004_l_def"
+  },
+  {
+   "human": "LeftRingProximal",
+   "joint": "ring_002_l_def"
+  },
+  {
+   "human": "LeftRingIntermediate",
+   "joint": "ring_003_l_def"
+  },
+  {
+   "human": "LeftRingDistal",
+   "joint": "ring_004_l_def"
+  },
+  {
+   "human": "LeftLittleProximal",
+   "joint": "pinky_002_l_def"
+  },
+  {
+   "human": "LeftLittleIntermediate",
+   "joint": "pinky_003_l_def"
+  },
+  {
+   "human": "LeftLittleDistal",
+   "joint": "pinky_004_l_def"
+  },
+  {
+   "human": "RightUpperLeg",
+   "joint": "thigh_r_def"
+  },
+  {
+   "human": "RightLowerLeg",
+   "joint": "knee_r_def"
+  },
+  {
+   "human": "RightFoot",
+   "joint": "ankle_r_def"
+  },
+  {
+   "human": "RightToes",
+   "joint": "ball_r_def"
+  },
+  {
+   "human": "RightShoulder",
+   "joint": "clavicle_r_def"
+  },
+  {
+   "human": "RightUpperArm",
+   "joint": "shoulder_r_def"
+  },
+  {
+   "human": "RightLowerArm",
+   "joint": "elbow_r_def"
+  },
+  {
+   "human": "RightHand",
+   "joint": "wrist_r_def"
+  },
+  {
+   "human": "RightThumbProximal",
+   "joint": "thumb_001_r_def"
+  },
+  {
+   "human": "RightThumbIntermediate",
+   "joint": "thumb_002_r_def"
+  },
+  {
+   "human": "RightThumbDistal",
+   "joint": "thumb_003_r_def"
+  },
+  {
+   "human": "RightIndexProximal",
+   "joint": "index_002_r_def"
+  },
+  {
+   "human": "RightIndexIntermediate",
+   "joint": "index_003_r_def"
+  },
+  {
+   "human": "RightIndexDistal",
+   "joint": "index_004_r_def"
+  },
+  {
+   "human": "RightMiddleProximal",
+   "joint": "middle_002_r_def"
+  },
+  {
+   "human": "RightMiddleIntermediate",
+   "joint": "middle_003_r_def"
+  },
+  {
+   "human": "RightMiddleDistal",
+   "joint": "middle_004_r_def"
+  },
+  {
+   "human": "RightRingProximal",
+   "joint": "ring_002_r_def"
+  },
+  {
+   "human": "RightRingIntermediate",
+   "joint": "ring_003_r_def"
+  },
+  {
+   "human": "RightRingDistal",
+   "joint": "ring_004_r_def"
+  },
+  {
+   "human": "RightLittleProximal",
+   "joint": "pinky_002_r_def"
+  },
+  {
+   "human": "RightLittleIntermediate",
+   "joint": "pinky_003_r_def"
+  },
+  {
+   "human": "RightLittleDistal",
+   "joint": "pinky_004_r_def"
+  }
+ ]
+}

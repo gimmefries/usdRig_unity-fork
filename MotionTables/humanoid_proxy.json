@@ -1,0 +1,1043 @@
+{
+ "about": "The Humanoid Avatar's proxy skeleton (RigHumanoid, templates/biped/motion/unity_humanoid.json) onto the Biped template's controls, for Unity Humanoid clips: the clip is played on the proxy and its joints, which are the rig's own deform joints at the rig's rest, are the source. So every bone pairs a joint with itself and the rest alignments (the aims and landmark frames, kept as a check) come out at identity. Positions follow the rig's bone lengths from the hips; the top of the chest (neck_base_def, not on the proxy) rides on chest_def. Humanoid clips carry no contact flags: planted frames are found from the feet's height and speed. The finger FK controls are solved from the proxy's finger bones (the finger Meta controls and the cups stay at rest).",
+ "source": "Unity Humanoid (proxy skeleton)",
+ "format": "unity-humanoid",
+ "rigUnitsPerSourceUnit": 1.0,
+ "frameRate": 30.0,
+ "joints": [
+  "hips_def",
+  "spine_1_def",
+  "spine_3_def",
+  "chest_def",
+  "neck_0_def",
+  "skull_def",
+  "jaw_def",
+  "eye_l_def",
+  "eye_r_def",
+  "clavicle_l_def",
+  "shoulder_l_def",
+  "elbow_l_def",
+  "wrist_l_def",
+  "thumb_001_l_def",
+  "thumb_002_l_def",
+  "thumb_003_l_def",
+  "index_002_l_def",
+  "index_003_l_def",
+  "index_004_l_def",
+  "middle_002_l_def",
+  "middle_003_l_def",
+  "middle_004_l_def",
+  "ring_002_l_def",
+  "ring_003_l_def",
+  "ring_004_l_def",
+  "pinky_002_l_def",
+  "pinky_003_l_def",
+  "pinky_004_l_def",
+  "clavicle_r_def",
+  "shoulder_r_def",
+  "elbow_r_def",
+  "wrist_r_def",
+  "thumb_001_r_def",
+  "thumb_002_r_def",
+  "thumb_003_r_def",
+  "index_002_r_def",
+  "index_003_r_def",
+  "index_004_r_def",
+  "middle_002_r_def",
+  "middle_003_r_def",
+  "middle_004_r_def",
+  "ring_002_r_def",
+  "ring_003_r_def",
+  "ring_004_r_def",
+  "pinky_002_r_def",
+  "pinky_003_r_def",
+  "pinky_004_r_def",
+  "thigh_l_def",
+  "knee_l_def",
+  "ankle_l_def",
+  "ball_l_def",
+  "thigh_r_def",
+  "knee_r_def",
+  "ankle_r_def",
+  "ball_r_def"
+ ],
+ "parents": [
+  -1,
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  5,
+  5,
+  3,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  12,
+  16,
+  17,
+  12,
+  19,
+  20,
+  12,
+  22,
+  23,
+  12,
+  25,
+  26,
+  3,
+  28,
+  29,
+  30,
+  31,
+  32,
+  33,
+  31,
+  35,
+  36,
+  31,
+  38,
+  39,
+  31,
+  41,
+  42,
+  31,
+  44,
+  45,
+  0,
+  47,
+  48,
+  49,
+  0,
+  51,
+  52,
+  53
+ ],
+ "hips": "hips_def",
+ "ground": [
+  "ball_l_def",
+  "ball_r_def"
+ ],
+ "targetGround": [
+  "ball_l_def",
+  "ball_r_def"
+ ],
+ "contacts": [
+  {
+   "source": "ankle_l_def",
+   "target": "ankle_l_def"
+  },
+  {
+   "source": "ball_l_def",
+   "target": "ball_l_def"
+  },
+  {
+   "source": "ankle_r_def",
+   "target": "ankle_r_def"
+  },
+  {
+   "source": "ball_r_def",
+   "target": "ball_r_def"
+  }
+ ],
+ "bones": [
+  {
+   "source": "hips_def",
+   "target": "hips_def",
+   "aimSource": "",
+   "aimTarget": "",
+   "frameSource": [
+    "@up",
+    "@up",
+    "thigh_r_def",
+    "thigh_l_def"
+   ],
+   "frameTarget": [
+    "@up",
+    "@up",
+    "thigh_r_def",
+    "thigh_l_def"
+   ]
+  },
+  {
+   "source": "spine_1_def",
+   "target": "spine_1_def",
+   "aimSource": "",
+   "aimTarget": "",
+   "frameSource": [],
+   "frameTarget": []
+  },
+  {
+   "source": "spine_3_def",
+   "target": "spine_3_def",
+   "aimSource": "",
+   "aimTarget": "",
+   "frameSource": [],
+   "frameTarget": []
+  },
+  {
+   "source": "chest_def",
+   "target": "chest_def",
+   "aimSource": "",
+   "aimTarget": "",
+   "frameSource": [
+    "@up",
+    "@up",
+    "shoulder_r_def",
+    "shoulder_l_def"
+   ],
+   "frameTarget": [
+    "@up",
+    "@up",
+    "shoulder_r_def",
+    "shoulder_l_def"
+   ]
+  },
+  {
+   "source": "chest_def",
+   "target": "neck_base_def",
+   "aimSource": "",
+   "aimTarget": "",
+   "frameSource": [
+    "@up",
+    "@up",
+    "shoulder_r_def",
+    "shoulder_l_def"
+   ],
+   "frameTarget": [
+    "@up",
+    "@up",
+    "shoulder_r_def",
+    "shoulder_l_def"
+   ]
+  },
+  {
+   "source": "neck_0_def",
+   "target": "neck_0_def",
+   "aimSource": "",
+   "aimTarget": "",
+   "frameSource": [],
+   "frameTarget": []
+  },
+  {
+   "source": "skull_def",
+   "target": "skull_def",
+   "aimSource": "",
+   "aimTarget": "",
+   "frameSource": [
+    "jaw_def",
+    "eye_l_def+eye_r_def",
+    "eye_r_def",
+    "eye_l_def"
+   ],
+   "frameTarget": [
+    "jaw_def",
+    "eye_l_def+eye_r_def",
+    "eye_r_def",
+    "eye_l_def"
+   ]
+  },
+  {
+   "source": "clavicle_l_def",
+   "target": "clavicle_l_def",
+   "aimSource": "shoulder_l_def",
+   "aimTarget": "shoulder_l_def",
+   "frameSource": [],
+   "frameTarget": []
+  },
+  {
+   "source": "shoulder_l_def",
+   "target": "shoulder_l_def",
+   "aimSource": "elbow_l_def",
+   "aimTarget": "elbow_l_def",
+   "frameSource": [],
+   "frameTarget": []
+  },
+  {
+   "source": "elbow_l_def",
+   "target": "elbow_l_def",
+   "aimSource": "wrist_l_def",
+   "aimTarget": "wrist_l_def",
+   "frameSource": [],
+   "frameTarget": []
+  },
+  {
+   "source": "wrist_l_def",
+   "target": "wrist_l_def",
+   "aimSource": "",
+   "aimTarget": "",
+   "frameSource": [
+    "wrist_l_def",
+    "middle_002_l_def",
+    "pinky_002_l_def",
+    "index_002_l_def"
+   ],
+   "frameTarget": [
+    "wrist_l_def",
+    "middle_002_l_def",
+    "pinky_002_l_def",
+    "index_002_l_def"
+   ]
+  },
+  {
+   "source": "thigh_l_def",
+   "target": "thigh_l_def",
+   "aimSource": "knee_l_def",
+   "aimTarget": "knee_l_def",
+   "frameSource": [],
+   "frameTarget": []
+  },
+  {
+   "source": "knee_l_def",
+   "target": "knee_l_def",
+   "aimSource": "ankle_l_def",
+   "aimTarget": "ankle_l_def",
+   "frameSource": [],
+   "frameTarget": []
+  },
+  {
+   "source": "ankle_l_def",
+   "target": "ankle_l_def",
+   "aimSource": "",
+   "aimTarget": "",
+   "frameSource": [
+    "@up",
+    "@up",
+    "ankle_l_def",
+    "ball_l_def"
+   ],
+   "frameTarget": [
+    "@up",
+    "@up",
+    "ankle_l_def",
+    "ball_l_def"
+   ]
+  },
+  {
+   "source": "ball_l_def",
+   "target": "ball_l_def",
+   "aimSource": "",
+   "aimTarget": "",
+   "frameSource": [],
+   "frameTarget": []
+  },
+  {
+   "source": "thumb_001_l_def",
+   "target": "thumb_001_l_def",
+   "aimSource": "",
+   "aimTarget": "",
+   "frameSource": [],
+   "frameTarget": []
+  },
+  {
+   "source": "thumb_002_l_def",
+   "target": "thumb_002_l_def",
+   "aimSource": "",
+   "aimTarget": "",
+   "frameSource": [],
+   "frameTarget": []
+  },
+  {
+   "source": "thumb_003_l_def",
+   "target": "thumb_003_l_def",
+   "aimSource": "",
+   "aimTarget": "",
+   "frameSource": [],
+   "frameTarget": []
+  },
+  {
+   "source": "index_002_l_def",
+   "target": "index_002_l_def",
+   "aimSource": "",
+   "aimTarget": "",
+   "frameSource": [],
+   "frameTarget": []
+  },
+  {
+   "source": "index_003_l_def",
+   "target": "index_003_l_def",
+   "aimSource": "",
+   "aimTarget": "",
+   "frameSource": [],
+   "frameTarget": []
+  },
+  {
+   "source": "index_004_l_def",
+   "target": "index_004_l_def",
+   "aimSource": "",
+   "aimTarget": "",
+   "frameSource": [],
+   "frameTarget": []
+  },
+  {
+   "source": "middle_002_l_def",
+   "target": "middle_002_l_def",
+   "aimSource": "",
+   "aimTarget": "",
+   "frameSource": [],
+   "frameTarget": []
+  },
+  {
+   "source": "middle_003_l_def",
+   "target": "middle_003_l_def",
+   "aimSource": "",
+   "aimTarget": "",
+   "frameSource": [],
+   "frameTarget": []
+  },
+  {
+   "source": "middle_004_l_def",
+   "target": "middle_004_l_def",
+   "aimSource": "",
+   "aimTarget": "",
+   "frameSource": [],
+   "frameTarget": []
+  },
+  {
+   "source": "ring_002_l_def",
+   "target": "ring_002_l_def",
+   "aimSource": "",
+   "aimTarget": "",
+   "frameSource": [],
+   "frameTarget": []
+  },
+  {
+   "source": "ring_003_l_def",
+   "target": "ring_003_l_def",
+   "aimSource": "",
+   "aimTarget": "",
+   "frameSource": [],
+   "frameTarget": []
+  },
+  {
+   "source": "ring_004_l_def",
+   "target": "ring_004_l_def",
+   "aimSource": "",
+   "aimTarget": "",
+   "frameSource": [],
+   "frameTarget": []
+  },
+  {
+   "source": "pinky_002_l_def",
+   "target": "pinky_002_l_def",
+   "aimSource": "",
+   "aimTarget": "",
+   "frameSource": [],
+   "frameTarget": []
+  },
+  {
+   "source": "pinky_003_l_def",
+   "target": "pinky_003_l_def",
+   "aimSource": "",
+   "aimTarget": "",
+   "frameSource": [],
+   "frameTarget": []
+  },
+  {
+   "source": "pinky_004_l_def",
+   "target": "pinky_004_l_def",
+   "aimSource": "",
+   "aimTarget": "",
+   "frameSource": [],
+   "frameTarget": []
+  },
+  {
+   "source": "clavicle_r_def",
+   "target": "clavicle_r_def",
+   "aimSource": "shoulder_r_def",
+   "aimTarget": "shoulder_r_def",
+   "frameSource": [],
+   "frameTarget": []
+  },
+  {
+   "source": "shoulder_r_def",
+   "target": "shoulder_r_def",
+   "aimSource": "elbow_r_def",
+   "aimTarget": "elbow_r_def",
+   "frameSource": [],
+   "frameTarget": []
+  },
+  {
+   "source": "elbow_r_def",
+   "target": "elbow_r_def",
+   "aimSource": "wrist_r_def",
+   "aimTarget": "wrist_r_def",
+   "frameSource": [],
+   "frameTarget": []
+  },
+  {
+   "source": "wrist_r_def",
+   "target": "wrist_r_def",
+   "aimSource": "",
+   "aimTarget": "",
+   "frameSource": [
+    "wrist_r_def",
+    "middle_002_r_def",
+    "pinky_002_r_def",
+    "index_002_r_def"
+   ],
+   "frameTarget": [
+    "wrist_r_def",
+    "middle_002_r_def",
+    "pinky_002_r_def",
+    "index_002_r_def"
+   ]
+  },
+  {
+   "source": "thigh_r_def",
+   "target": "thigh_r_def",
+   "aimSource": "knee_r_def",
+   "aimTarget": "knee_r_def",
+   "frameSource": [],
+   "frameTarget": []
+  },
+  {
+   "source": "knee_r_def",
+   "target": "knee_r_def",
+   "aimSource": "ankle_r_def",
+   "aimTarget": "ankle_r_def",
+   "frameSource": [],
+   "frameTarget": []
+  },
+  {
+   "source": "ankle_r_def",
+   "target": "ankle_r_def",
+   "aimSource": "",
+   "aimTarget": "",
+   "frameSource": [
+    "@up",
+    "@up",
+    "ankle_r_def",
+    "ball_r_def"
+   ],
+   "frameTarget": [
+    "@up",
+    "@up",
+    "ankle_r_def",
+    "ball_r_def"
+   ]
+  },
+  {
+   "source": "ball_r_def",
+   "target": "ball_r_def",
+   "aimSource": "",
+   "aimTarget": "",
+   "frameSource": [],
+   "frameTarget": []
+  },
+  {
+   "source": "thumb_001_r_def",
+   "target": "thumb_001_r_def",
+   "aimSource": "",
+   "aimTarget": "",
+   "frameSource": [],
+   "frameTarget": []
+  },
+  {
+   "source": "thumb_002_r_def",
+   "target": "thumb_002_r_def",
+   "aimSource": "",
+   "aimTarget": "",
+   "frameSource": [],
+   "frameTarget": []
+  },
+  {
+   "source": "thumb_003_r_def",
+   "target": "thumb_003_r_def",
+   "aimSource": "",
+   "aimTarget": "",
+   "frameSource": [],
+   "frameTarget": []
+  },
+  {
+   "source": "index_002_r_def",
+   "target": "index_002_r_def",
+   "aimSource": "",
+   "aimTarget": "",
+   "frameSource": [],
+   "frameTarget": []
+  },
+  {
+   "source": "index_003_r_def",
+   "target": "index_003_r_def",
+   "aimSource": "",
+   "aimTarget": "",
+   "frameSource": [],
+   "frameTarget": []
+  },
+  {
+   "source": "index_004_r_def",
+   "target": "index_004_r_def",
+   "aimSource": "",
+   "aimTarget": "",
+   "frameSource": [],
+   "frameTarget": []
+  },
+  {
+   "source": "middle_002_r_def",
+   "target": "middle_002_r_def",
+   "aimSource": "",
+   "aimTarget": "",
+   "frameSource": [],
+   "frameTarget": []
+  },
+  {
+   "source": "middle_003_r_def",
+   "target": "middle_003_r_def",
+   "aimSource": "",
+   "aimTarget": "",
+   "frameSource": [],
+   "frameTarget": []
+  },
+  {
+   "source": "middle_004_r_def",
+   "target": "middle_004_r_def",
+   "aimSource": "",
+   "aimTarget": "",
+   "frameSource": [],
+   "frameTarget": []
+  },
+  {
+   "source": "ring_002_r_def",
+   "target": "ring_002_r_def",
+   "aimSource": "",
+   "aimTarget": "",
+   "frameSource": [],
+   "frameTarget": []
+  },
+  {
+   "source": "ring_003_r_def",
+   "target": "ring_003_r_def",
+   "aimSource": "",
+   "aimTarget": "",
+   "frameSource": [],
+   "frameTarget": []
+  },
+  {
+   "source": "ring_004_r_def",
+   "target": "ring_004_r_def",
+   "aimSource": "",
+   "aimTarget": "",
+   "frameSource": [],
+   "frameTarget": []
+  },
+  {
+   "source": "pinky_002_r_def",
+   "target": "pinky_002_r_def",
+   "aimSource": "",
+   "aimTarget": "",
+   "frameSource": [],
+   "frameTarget": []
+  },
+  {
+   "source": "pinky_003_r_def",
+   "target": "pinky_003_r_def",
+   "aimSource": "",
+   "aimTarget": "",
+   "frameSource": [],
+   "frameTarget": []
+  },
+  {
+   "source": "pinky_004_r_def",
+   "target": "pinky_004_r_def",
+   "aimSource": "",
+   "aimTarget": "",
+   "frameSource": [],
+   "frameTarget": []
+  }
+ ],
+ "controls": [
+  {
+   "control": "M_Body",
+   "mode": "frame",
+   "joint": "hips_def",
+   "stage": 0,
+   "joints": []
+  },
+  {
+   "control": "M_Chest",
+   "mode": "aim",
+   "joint": "neck_base_def",
+   "stage": 2,
+   "joints": []
+  },
+  {
+   "control": "M_ChestTop",
+   "mode": "frame",
+   "joint": "neck_base_def",
+   "stage": 3,
+   "joints": []
+  },
+  {
+   "control": "M_Neck",
+   "mode": "rotate",
+   "joint": "neck_0_def",
+   "stage": 4,
+   "joints": []
+  },
+  {
+   "control": "M_Head",
+   "mode": "rotate",
+   "joint": "skull_def",
+   "stage": 5,
+   "joints": []
+  },
+  {
+   "control": "L_LegIK",
+   "mode": "frame",
+   "joint": "ankle_l_def",
+   "stage": 1,
+   "joints": []
+  },
+  {
+   "control": "L_LegPV",
+   "mode": "pole",
+   "joint": "knee_l_def",
+   "joints": [
+    "thigh_l_def",
+    "knee_l_def",
+    "ankle_l_def"
+   ],
+   "stage": 1
+  },
+  {
+   "control": "toeBend_l",
+   "mode": "rotate",
+   "joint": "ball_l_def",
+   "stage": 2,
+   "joints": []
+  },
+  {
+   "control": "L_Shldr",
+   "mode": "aim",
+   "joint": "shoulder_l_def",
+   "stage": 4,
+   "joints": []
+  },
+  {
+   "control": "L_UpArm",
+   "mode": "rotate",
+   "joint": "shoulder_l_def",
+   "stage": 5,
+   "joints": []
+  },
+  {
+   "control": "L_LoArm",
+   "mode": "rotate",
+   "joint": "elbow_l_def",
+   "stage": 6,
+   "joints": []
+  },
+  {
+   "control": "L_Hand",
+   "mode": "rotate",
+   "joint": "wrist_l_def",
+   "stage": 7,
+   "joints": []
+  },
+  {
+   "control": "L_ThumbBase",
+   "mode": "rotate",
+   "joint": "thumb_001_l_def",
+   "stage": 8,
+   "joints": []
+  },
+  {
+   "control": "L_ThumbMid",
+   "mode": "rotate",
+   "joint": "thumb_002_l_def",
+   "stage": 8,
+   "joints": []
+  },
+  {
+   "control": "L_ThumbTip",
+   "mode": "rotate",
+   "joint": "thumb_003_l_def",
+   "stage": 8,
+   "joints": []
+  },
+  {
+   "control": "L_IndexBase",
+   "mode": "rotate",
+   "joint": "index_002_l_def",
+   "stage": 8,
+   "joints": []
+  },
+  {
+   "control": "L_IndexMid",
+   "mode": "rotate",
+   "joint": "index_003_l_def",
+   "stage": 8,
+   "joints": []
+  },
+  {
+   "control": "L_IndexTip",
+   "mode": "rotate",
+   "joint": "index_004_l_def",
+   "stage": 8,
+   "joints": []
+  },
+  {
+   "control": "L_MiddleBase",
+   "mode": "rotate",
+   "joint": "middle_002_l_def",
+   "stage": 8,
+   "joints": []
+  },
+  {
+   "control": "L_MiddleMid",
+   "mode": "rotate",
+   "joint": "middle_003_l_def",
+   "stage": 8,
+   "joints": []
+  },
+  {
+   "control": "L_MiddleTip",
+   "mode": "rotate",
+   "joint": "middle_004_l_def",
+   "stage": 8,
+   "joints": []
+  },
+  {
+   "control": "L_RingBase",
+   "mode": "rotate",
+   "joint": "ring_002_l_def",
+   "stage": 8,
+   "joints": []
+  },
+  {
+   "control": "L_RingMid",
+   "mode": "rotate",
+   "joint": "ring_003_l_def",
+   "stage": 8,
+   "joints": []
+  },
+  {
+   "control": "L_RingTip",
+   "mode": "rotate",
+   "joint": "ring_004_l_def",
+   "stage": 8,
+   "joints": []
+  },
+  {
+   "control": "L_PinkyBase",
+   "mode": "rotate",
+   "joint": "pinky_002_l_def",
+   "stage": 8,
+   "joints": []
+  },
+  {
+   "control": "L_PinkyMid",
+   "mode": "rotate",
+   "joint": "pinky_003_l_def",
+   "stage": 8,
+   "joints": []
+  },
+  {
+   "control": "L_PinkyTip",
+   "mode": "rotate",
+   "joint": "pinky_004_l_def",
+   "stage": 8,
+   "joints": []
+  },
+  {
+   "control": "R_LegIK",
+   "mode": "frame",
+   "joint": "ankle_r_def",
+   "stage": 1,
+   "joints": []
+  },
+  {
+   "control": "R_LegPV",
+   "mode": "pole",
+   "joint": "knee_r_def",
+   "joints": [
+    "thigh_r_def",
+    "knee_r_def",
+    "ankle_r_def"
+   ],
+   "stage": 1
+  },
+  {
+   "control": "toeBend_r",
+   "mode": "rotate",
+   "joint": "ball_r_def",
+   "stage": 2,
+   "joints": []
+  },
+  {
+   "control": "R_Shldr",
+   "mode": "aim",
+   "joint": "shoulder_r_def",
+   "stage": 4,
+   "joints": []
+  },
+  {
+   "control": "R_UpArm",
+   "mode": "rotate",
+   "joint": "shoulder_r_def",
+   "stage": 5,
+   "joints": []
+  },
+  {
+   "control": "R_LoArm",
+   "mode": "rotate",
+   "joint": "elbow_r_def",
+   "stage": 6,
+   "joints": []
+  },
+  {
+   "control": "R_Hand",
+   "mode": "rotate",
+   "joint": "wrist_r_def",
+   "stage": 7,
+   "joints": []
+  },
+  {
+   "control": "R_ThumbBase",
+   "mode": "rotate",
+   "joint": "thumb_001_r_def",
+   "stage": 8,
+   "joints": []
+  },
+  {
+   "control": "R_ThumbMid",
+   "mode": "rotate",
+   "joint": "thumb_002_r_def",
+   "stage": 8,
+   "joints": []
+  },
+  {
+   "control": "R_ThumbTip",
+   "mode": "rotate",
+   "joint": "thumb_003_r_def",
+   "stage": 8,
+   "joints": []
+  },
+  {
+   "control": "R_IndexBase",
+   "mode": "rotate",
+   "joint": "index_002_r_def",
+   "stage": 8,
+   "joints": []
+  },
+  {
+   "control": "R_IndexMid",
+   "mode": "rotate",
+   "joint": "index_003_r_def",
+   "stage": 8,
+   "joints": []
+  },
+  {
+   "control": "R_IndexTip",
+   "mode": "rotate",
+   "joint": "index_004_r_def",
+   "stage": 8,
+   "joints": []
+  },
+  {
+   "control": "R_MiddleBase",
+   "mode": "rotate",
+   "joint": "middle_002_r_def",
+   "stage": 8,
+   "joints": []
+  },
+  {
+   "control": "R_MiddleMid",
+   "mode": "rotate",
+   "joint": "middle_003_r_def",
+   "stage": 8,
+   "joints": []
+  },
+  {
+   "control": "R_MiddleTip",
+   "mode": "rotate",
+   "joint": "middle_004_r_def",
+   "stage": 8,
+   "joints": []
+  },
+  {
+   "control": "R_RingBase",
+   "mode": "rotate",
+   "joint": "ring_002_r_def",
+   "stage": 8,
+   "joints": []
+  },
+  {
+   "control": "R_RingMid",
+   "mode": "rotate",
+   "joint": "ring_003_r_def",
+   "stage": 8,
+   "joints": []
+  },
+  {
+   "control": "R_RingTip",
+   "mode": "rotate",
+   "joint": "ring_004_r_def",
+   "stage": 8,
+   "joints": []
+  },
+  {
+   "control": "R_PinkyBase",
+   "mode": "rotate",
+   "joint": "pinky_002_r_def",
+   "stage": 8,
+   "joints": []
+  },
+  {
+   "control": "R_PinkyMid",
+   "mode": "rotate",
+   "joint": "pinky_003_r_def",
+   "stage": 8,
+   "joints": []
+  },
+  {
+   "control": "R_PinkyTip",
+   "mode": "rotate",
+   "joint": "pinky_004_r_def",
+   "stage": 8,
+   "joints": []
+  }
+ ],
+ "holds": [
+  {
+   "control": "L_Leg",
+   "attr": "ikfk",
+   "value": 1.0
+  },
+  {
+   "control": "L_Arm",
+   "attr": "ikfk",
+   "value": 0.0
+  },
+  {
+   "control": "L_Shldr",
+   "attr": "autoClav",
+   "value": 0.0
+  },
+  {
+   "control": "R_Leg",
+   "attr": "ikfk",
+   "value": 1.0
+  },
+  {
+   "control": "R_Arm",
+   "attr": "ikfk",
+   "value": 0.0
+  },
+  {
+   "control": "R_Shldr",
+   "attr": "autoClav",
+   "value": 0.0
+  }
+ ],
+ "gaze": "skull_def",
+ "gazeNeck": [
+  "neck_0_def"
+ ]
+}

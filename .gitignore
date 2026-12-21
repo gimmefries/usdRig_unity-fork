@@ -1,0 +1,4 @@
+# Build products: the native library is built from a usdRig checkout (README) and copied into the package.
+/build/
+Packages/com.usdcharacter.rigexec/Plugins/x86_64/rigexec_c.dll
+Packages/com.usdcharacter.rigexec/Plugins/x86_64/rigexec_c.pdb
