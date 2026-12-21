@@ -1,0 +1,14 @@
+{
+  "name": "RigExec.Editor",
+  "rootNamespace": "RigExec.Editor",
+  "references": ["RigExec.Runtime"],
+  "includePlatforms": ["Editor"],
+  "excludePlatforms": [],
+  "allowUnsafeCode": true,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

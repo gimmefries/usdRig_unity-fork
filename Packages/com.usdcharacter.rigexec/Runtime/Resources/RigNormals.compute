@@ -1,0 +1,84 @@
+// Normals on the GPU for RigMeshDeformer: the same sums the CPU path makes, from the body points and
+// the target's own polygons (quads kept), so a UV seam shows no crease.
+// The sums and products are `precise` (no fused multiply-adds), so they round as the CPU's do.
+//   Points:   the shown body points, `Blend` of the way from the previous evaluation's to the last's
+//   Faces:    each quad's cross product of its diagonals, each triangle's of two edges (rig space)
+//   Normals:  per body point, the sum of its faces' in face order, normalised
+//   Vertices: each render vertex from its body point, converted to Unity space (x negated,
+//             centimetres to metres), written into the mesh's own vertex buffer (position, normal)
+#pragma kernel Points
+#pragma kernel Faces
+#pragma kernel Normals
+#pragma kernel Vertices
+
+StructuredBuffer<float3> _Previous;
+StructuredBuffer<float3> _Current;
+RWStructuredBuffer<float3> _Shown;
+StructuredBuffer<float3> _ShownRead;
+StructuredBuffer<int> _Corners;       // quads' 4 body points each, then triangles' 3 each
+RWStructuredBuffer<float3> _FaceNormals;
+StructuredBuffer<float3> _FaceNormalsRead;
+StructuredBuffer<int> _PointFaceStart;   // CSR over body points: faces around each, in face order
+StructuredBuffer<int> _PointFaces;
+RWStructuredBuffer<float3> _PointNormals;
+StructuredBuffer<float3> _PointNormalsRead;
+StructuredBuffer<int> _VertexPoint;
+RWByteAddressBuffer _VertexBuffer;     // stream 0: float3 position, float3 normal per vertex
+uint _PointCount, _QuadCount, _TriangleCount, _VertexCount, _Stride;
+float _Blend, _MetresPerUnit;
+
+[numthreads(64, 1, 1)]
+void Points(uint3 id : SV_DispatchThreadID)
+{
+    if (id.x >= _PointCount) return;
+    float t = _Blend;
+    _Shown[id.x] = t >= 1.0 ? _Current[id.x] : _Previous[id.x] * (1.0 - t) + _Current[id.x] * t;
+}
+
+[numthreads(64, 1, 1)]
+void Faces(uint3 id : SV_DispatchThreadID)
+{
+    uint face = id.x;
+    if (face < _QuadCount)
+    {
+        uint i = face * 4;
+        float3 a = _ShownRead[_Corners[i]], b = _ShownRead[_Corners[i + 1]];
+        float3 c = _ShownRead[_Corners[i + 2]], d = _ShownRead[_Corners[i + 3]];
+        precise float3 u = c - a, v = d - b;
+        precise float3 n = float3(u.y * v.z - u.z * v.y, u.z * v.x - u.x * v.z, u.x * v.y - u.y * v.x);
+        _FaceNormals[face] = n;
+    }
+    else if (face < _QuadCount + _TriangleCount)
+    {
+        uint i = _QuadCount * 4 + (face - _QuadCount) * 3;
+        float3 a = _ShownRead[_Corners[i]], b = _ShownRead[_Corners[i + 1]], c = _ShownRead[_Corners[i + 2]];
+        precise float3 u = b - a, v = c - a;
+        precise float3 n = float3(u.y * v.z - u.z * v.y, u.z * v.x - u.x * v.z, u.x * v.y - u.y * v.x);
+        _FaceNormals[face] = n;
+    }
+}
+
+[numthreads(64, 1, 1)]
+void Normals(uint3 id : SV_DispatchThreadID)
+{
+    if (id.x >= _PointCount) return;
+    precise float3 n = 0;
+    for (int k = _PointFaceStart[id.x]; k < _PointFaceStart[id.x + 1]; k++)
+        n += _FaceNormalsRead[_PointFaces[k]];
+    precise float length = sqrt(n.x * n.x + n.y * n.y + n.z * n.z);
+    precise float scale = length > 0 ? 1.0 / length : 0;
+    _PointNormals[id.x] = n * scale;
+}
+
+[numthreads(64, 1, 1)]
+void Vertices(uint3 id : SV_DispatchThreadID)
+{
+    if (id.x >= _VertexCount) return;
+    int p = _VertexPoint[id.x];
+    float3 position = _ShownRead[p];
+    float3 normal = _PointNormalsRead[p];
+    uint at = id.x * _Stride;
+    _VertexBuffer.Store3(at, asuint(float3(-position.x * _MetresPerUnit, position.y * _MetresPerUnit,
+                                           position.z * _MetresPerUnit)));
+    _VertexBuffer.Store3(at + 12, asuint(float3(-normal.x, normal.y, normal.z)));
+}

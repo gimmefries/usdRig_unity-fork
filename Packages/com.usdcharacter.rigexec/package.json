@@ -1,0 +1,8 @@
+{
+  "name": "com.usdcharacter.rigexec",
+  "version": "0.3.0",
+  "displayName": "RigExec",
+  "description": "Plays a baked usdRig character in Unity: the .rigexec evaluated live through the rigexec_c native runtime, drawn with the character's own mesh from the .rigmesh sidecar, posed and keyed through its controls.",
+  "unity": "6000.3",
+  "dependencies": {}
+}
