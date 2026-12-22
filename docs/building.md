@@ -89,11 +89,14 @@ own notices; see `NOTICE`.
 
 ## Which usdRig a library plays
 
-The build records the usdRig commit. The library reports it:
+`Native/SOURCE.txt` pins the usdRig commit and `.rigexec` format that the library and the example's
+files are made from. The configure warns when the checkout is at another commit.
+
+The build records the commit it was really built from. The library reports it:
 
 | Call | Gives |
 | --- | --- |
-| `rxc_version()` | `rigexec_c 0.3.0 (usdRig d9d84d0)` |
+| `rxc_version()` | `rigexec_c 0.3.0 (usdRig d9d84d0)`. The version is the package's: CMake reads it from `Packages/com.usdcharacter.rigexec/package.json`, the only place it is written |
 | `rxc_usdrig_commit()` | The full hash, or `unknown` when the sources were not a git checkout and `USDRIG_COMMIT` was not given |
 | `rxc_rigexec_format()` | The `.rigexec` format it plays: 80 for `d9d84d0` |
 
@@ -120,7 +123,8 @@ threaded against serial results (`--stress`). It needs `rigexec_c.dll` beside it
 2. Make every character's `.rigexec` and `.rigmesh` again with the same usdRig (`prepare_biped.bat`
    for the example; see [rig-preparation.md](rig-preparation.md)). The package refuses files from
    another usdRig.
-3. Check the C API's version: the package needs `RXC_API_VERSION` 3 and says so when it is lower.
+3. Write the new commit and format in `Native/SOURCE.txt`, and in the pages that name `d9d84d0`.
+4. Check the C API's version: the package needs `RXC_API_VERSION` 3 and says so when it is lower.
 
 ## Using the package in a project
 
@@ -166,8 +170,29 @@ is not there they are marked ignored, with the reason. What they need:
 | The battery, with the motion table `humanoid_proxy.json` read from the data folder, else from this repository's `MotionTables` | `RigHumanoidMotionTests` (a Humanoid clip baked through the proxy onto the battery's character) |
 | An **export from usdRig v0.2.0** (`older/older.rigexec` and `older.rigmesh`) | `RigFilesTests.APlayerGivenAnOlderRigexecSaysItsFormat`, `RigFilesTests.AnOlderExportImportsWithoutItsControlsAndSaysWhy` |
 
-With the reference data, the package's 39 tests run and pass. A test whose data is missing is reported as
-ignored, with the file it is missing.
+A test whose data is missing is reported as ignored, with the file it is missing.
+
+### The last recorded run
+
+2026-12-21, Unity 6000.3.28f1, Windows x64, in batch mode with `-nographics`, usdRig `d9d84d0`: 44 tests,
+44 passed, none failed, none ignored.
+
+| Test class (one file each) | Passed |
+| --- | --- |
+| `RigControlTests` | 9 |
+| `RigExecFrameTests` | 10 |
+| `RigExecPlayerTests` | 7 |
+| `RigFilesTests` | 12 |
+| `RigGpuNormalsTests` | 1 |
+| `RigHumanoidMotionTests` | 2 |
+| `RigHumanoidTests` | 3 |
+| **Total** | **44** |
+
+All the reference data above was there: the battery and its import are a fitted character on the
+Biped template, not the committed example, and the older files are an export of usdRig v0.2.0. That
+data is not in this repository, so a run from a plain clone reports the tests that need it as
+ignored. Without a graphics device, as here, `RigGpuNormalsTests` only checks that the player falls
+back to the CPU path; it compares the compute shader with the CPU where Unity has a graphics device.
 
 The battery's JSON gives the paths of the `.rigexec`, the `.rigmesh` and the imported asset, the
 points array compared, the control paths, and per pose a name, the inputs and values set, a file of

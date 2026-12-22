@@ -131,44 +131,71 @@ namespace RigExec
 
         public static RigMeshFile Read(string path) => Read(File.ReadAllBytes(path), path);
 
-        /// <summary>A sidecar held in memory; `path` names it in errors.</summary>
+        const string Damaged = "the file is cut short or not a .rigmesh of this version. Copy it again whole, or make it again.";
+
+        /// <summary>A sidecar held in memory; `path` names it in errors. Throws RigFilesException, saying what does not
+        /// fit, for a file that is cut short, damaged, of another version or in another space.</summary>
         public static RigMeshFile Read(byte[] data, string path)
         {
+            if (data.Length < 16)
+                throw new RigFilesException($"{path}: a .rigmesh starts with 16 bytes and this file has {data.Length}; {Damaged}");
             for (int i = 0; i < Magic.Length; i++)
-                if (data.Length < 16 || data[i] != Magic[i])
-                    throw new InvalidDataException($"{path} is not a .rigmesh file");
-            int length = BitConverter.ToInt32(data, 8);
-            var file = JsonUtility.FromJson<RigMeshFile>(Encoding.UTF8.GetString(data, 16, length));
+                if (data[i] != Magic[i])
+                    throw new RigFilesException($"{path} is not a .rigmesh file (it does not start with RIGMESH1)");
+            uint length = BitConverter.ToUInt32(data, 8);
+            if (length > data.Length - 16)
+                throw new RigFilesException($"{path}: the header should be {length} bytes and {data.Length - 16} are there; {Damaged}");
+            RigMeshFile file;
+            try
+            {
+                file = JsonUtility.FromJson<RigMeshFile>(Encoding.UTF8.GetString(data, 16, (int)length));
+            }
+            catch (ArgumentException error)
+            {
+                throw new RigFilesException($"{path}: the header is not readable JSON ({error.Message}); {Damaged}");
+            }
+            if (file == null)
+                throw new RigFilesException($"{path}: the header is empty; {Damaged}");
             if (file.version != 1)
-                throw new InvalidDataException($"{path} is .rigmesh version {file.version}; this package reads 1");
-            if (file.units.length != "centimetre" || file.units.handedness != "right" || file.units.up != "y")
-                throw new InvalidDataException($"{path} is not in the rig space RigSpace converts from");
-            int start = 16 + length;
+                throw new RigFilesException($"{path} is .rigmesh version {file.version}; this package reads 1");
+            if (file.units == null || file.units.length != "centimetre" || file.units.handedness != "right" || file.units.up != "y")
+                throw new RigFilesException($"{path} is not in the rig space RigSpace converts from (centimetres, Y-up, right-handed)");
+            if (file.meshes == null)
+                throw new RigFilesException($"{path}: the header lists no meshes; {Damaged}");
+            int start = 16 + (int)length;
             foreach (var mesh in file.meshes)
             {
-                mesh.vertexPointIndices = Ints(data, start, mesh.vertexPoint.offset, mesh.vertexPoint.count);
-                var uv = Floats(data, start, mesh.uv.offset, mesh.uv.count);
+                if (mesh.vertexPoint == null || mesh.uv == null || mesh.submeshes == null)
+                    throw new RigFilesException($"{path}: {mesh.points} lacks its vertexPoint, uv or submeshes; {Damaged}");
+                mesh.vertexPointIndices = new int[Fits(data, start, mesh.vertexPoint.offset, mesh.vertexPoint.count, path, mesh.points, "vertexPoint")];
+                Copy(data, start, mesh.vertexPoint.offset, mesh.vertexPointIndices);
+                var uv = new float[Fits(data, start, mesh.uv.offset, mesh.uv.count, path, mesh.points, "uv")];
+                Copy(data, start, mesh.uv.offset, uv);
                 mesh.uvs = new Vector2[uv.Length / 2];
                 for (int i = 0; i < mesh.uvs.Length; i++)
                     mesh.uvs[i] = new Vector2(uv[2 * i], uv[2 * i + 1]);
-                foreach (var sub in mesh.submeshes)
-                    sub.indices = Ints(data, start, sub.offset, sub.count);
+                for (int i = 0; i < mesh.submeshes.Length; i++)
+                {
+                    var sub = mesh.submeshes[i];
+                    sub.indices = new int[Fits(data, start, sub.offset, sub.count, path, mesh.points, $"submeshes[{i}]")];
+                    Copy(data, start, sub.offset, sub.indices);
+                }
             }
             return file;
         }
 
-        static int[] Ints(byte[] data, int start, long offset, int count)
+        // `count`, once its four-byte elements are known to lie in the file at `offset` from the header's end.
+        // Checked before anything is allocated, in 64 bits.
+        static int Fits(byte[] data, int start, long offset, int count, string path, string mesh, string block)
         {
-            var values = new int[count];
-            Buffer.BlockCopy(data, checked((int)(start + offset)), values, 0, count * 4);
-            return values;
+            long have = data.Length - start, bytes = 4L * count;
+            if (offset < 0 || count < 0 || offset > have - bytes)
+                throw new RigFilesException($"{path}: {mesh}'s {block} should be {count} values ({bytes} bytes) at byte {offset} after the "
+                                            + $"header, and {have} bytes follow the header; {Damaged}");
+            return count;
         }
 
-        static float[] Floats(byte[] data, int start, long offset, int count)
-        {
-            var values = new float[count];
-            Buffer.BlockCopy(data, checked((int)(start + offset)), values, 0, count * 4);
-            return values;
-        }
+        static void Copy(byte[] data, int start, long offset, Array to) =>
+            Buffer.BlockCopy(data, (int)(start + offset), to, 0, Buffer.ByteLength(to));
     }
 }

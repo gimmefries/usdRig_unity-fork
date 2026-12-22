@@ -140,6 +140,26 @@ usdRig's runtime. The package never parses it: it hands the bytes to `rigexec_c`
 refuses a file of another version, and the package turns that into a sentence (see
 [architecture.md](architecture.md#refusals)).
 
+#### When usdRig's format moves
+
+A baked `.rigexec` carries the format's number, and a library plays one format. The number has moved
+before and will again: [usdRig pull request 316](https://github.com/usdCharacter/usdRig/pull/316)
+proposes 81. To follow it, build the native library from the new usdRig, bake every character again
+with that same usdRig, and update `Native/SOURCE.txt`
+([building.md](building.md#moving-to-another-usdrig-commit)).
+
+Until both are done, a character made with the newer usdRig imports without its controls, with one
+warning. The `.rigmesh` is checked first, so the warning normally names the commit:
+
+> hero was made with usdRig 0123456; this package plays usdRig d9d84d0, .rigexec format 80. Make
+> its .rigexec and .rigmesh again with this usdRig.
+
+Where the `.rigmesh` passes and only the `.rigexec` is newer, it names the format:
+
+> hero was made with a newer usdRig (.rigexec format 81); this package plays usdRig d9d84d0,
+> .rigexec format 80. Build the package's native library against that usdRig, or make its .rigexec
+> and .rigmesh again with this one.
+
 ### The `.rigmesh` file
 
 The render mesh and the control table, in rig space. The full layout and header are in

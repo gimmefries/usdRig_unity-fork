@@ -167,8 +167,8 @@ namespace RigExec
         }
 
         // An execute hands out tasks in quick bursts; a worker that has just run out of work waits
-        // for more by spinning a little (about 50 microseconds) before it sleeps, as waking a
-        // sleeping thread costs more than most tasks take.
+        // for more by spinning a little before it sleeps, so that it need not be woken for each
+        // small task. The number of rounds is a chosen value.
         const int SpinRounds = 400;
 
         void Work()

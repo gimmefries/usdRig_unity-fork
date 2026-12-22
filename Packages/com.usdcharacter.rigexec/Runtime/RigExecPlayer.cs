@@ -50,7 +50,7 @@ namespace RigExec
         public bool executeOffMainThread = true;
 
         [Tooltip("Off the main thread: spread each execute over the pool while one or two players execute in a " +
-                 "frame, and run each serially on one worker from three (as quick, and far less processor time). " +
+                 "frame, and run each serially on one worker from three (which occupies fewer workers per rig). " +
                  "Untick to use 'Threaded' as set")]
         public bool automaticThreading = true;
 
@@ -155,8 +155,8 @@ namespace RigExec
 
         public bool IsOpen => rig != null;
 
-        /// <summary>Why the character's files could not be played with this package's library (made with another
-        /// usdRig: RigFiles), in words; null when they opened or none were given. The inspector shows it.</summary>
+        /// <summary>Why the character is not open, in words: files this package cannot play (RigFiles, RigMeshFile), or the
+        /// failure Open threw; null when it opened or no files were given. The inspector shows it.</summary>
         public string Problem { get; private set; }
 
         // Each refusal is logged once per session, whatever the number of players, enables and reloads of the scene.
@@ -215,8 +215,8 @@ namespace RigExec
             RenderPipelineManager.beginContextRendering -= BeforeRender;
             // An undo or redo of a change on a prefab instance (a control moved, a field set) makes Unity
             // merge the instance again, which disables and enables its components. Closing there meant
-            // opening the rig again at the enable (reading the .rigexec, building the meshes): about two
-            // seconds per undo. So during an undo the close waits for the editor's next update, and an
+            // opening the rig again at the enable (reading the .rigexec, building the meshes): a wait at
+            // every undo. So during an undo the close waits for the editor's next update, and an
             // enable before then keeps the rig (Keep).
             if (IsOpen && !Application.isPlaying && UnityEditor.Undo.isProcessing)
             {
@@ -326,6 +326,9 @@ namespace RigExec
         }
 #endif
 
+        /// <summary>Open the character's files and draw it. Afterwards the player is either open, or closed with
+        /// `Problem` saying why: files this package cannot play are said once in the console and nothing is thrown;
+        /// any other failure is thrown on, after what was opened is closed.</summary>
         public void Open()
         {
             Close();
@@ -337,28 +340,39 @@ namespace RigExec
             Problem = null;
             try
             {
-                if (asset != null)
-                {
-                    sidecar = asset.ReadSidecar();
-                    RigFiles.Require(sidecar, asset.name);
-                    rig = new NativeRig(asset.rigexec, asset.name, threaded);
-                }
-                else
-                {
-                    string sidecarFile = string.IsNullOrEmpty(sidecarPath) ? Path.ChangeExtension(rigexecPath, ".rigmesh") : sidecarPath;
-                    sidecar = RigMeshFile.Read(sidecarFile);
-                    RigFiles.Require(sidecar, Path.GetFileNameWithoutExtension(rigexecPath));
-                    rig = new NativeRig(rigexecPath, threaded);
-                }
+                OpenFiles();
             }
             catch (RigFilesException refused)
             {
-                // Files another usdRig made: nothing is drawn or evaluated, the inspector says why, the console once.
+                // Files another usdRig made, or damaged ones: nothing is drawn or evaluated, the inspector says why, the
+                // console once.
                 Close();
                 Problem = refused.Message;
                 if (told.Add(Problem))
                     UnityEngine.Debug.LogWarning(Problem, this);
-                return;
+            }
+            catch (Exception failed)
+            {
+                Close();
+                Problem = $"{name} could not be opened: {failed.Message}";
+                throw;
+            }
+        }
+
+        void OpenFiles()
+        {
+            if (asset != null)
+            {
+                sidecar = asset.ReadSidecar();
+                RigFiles.Require(sidecar, asset.name);
+                rig = new NativeRig(asset.rigexec, asset.name, threaded);
+            }
+            else
+            {
+                string sidecarFile = string.IsNullOrEmpty(sidecarPath) ? Path.ChangeExtension(rigexecPath, ".rigmesh") : sidecarPath;
+                sidecar = RigMeshFile.Read(sidecarFile);
+                RigFiles.Require(sidecar, Path.GetFileNameWithoutExtension(rigexecPath));
+                rig = new NativeRig(rigexecPath, threaded);
             }
 
             var names = new List<string>();
@@ -397,11 +411,11 @@ namespace RigExec
                     throw new InvalidDataException(
                         $"{entry.points}: the rig moves {rig.PointsSize(points)} points, the sidecar's mesh has {entry.pointCount}");
                 var deformer = new RigMeshDeformer(entry);
+                deformers.Add(deformer);   // at once, so that Close disposes it whatever fails next
                 if (normalsOnGpu)
                     deformer.UseGpu(true);
-                deformers.Add(deformer);
                 deformerPoints.Add(points);
-                drawn.Add(Draw(entry, deformer));
+                Draw(entry, deformer);
             }
             if (!rig.Execute())
                 throw new InvalidOperationException("execute: " + rig.LastError);
@@ -453,12 +467,13 @@ namespace RigExec
             placePending = true;
         }
 
-        GameObject Draw(RigMeshEntry entry, RigMeshDeformer deformer)
+        void Draw(RigMeshEntry entry, RigMeshDeformer deformer)
         {
             var child = new GameObject(entry.points.Substring(entry.points.LastIndexOf('/') + 1))
             {
                 hideFlags = HideFlags.DontSave
             };
+            drawn.Add(child);
             child.transform.SetParent(transform, false);
             var frame = RigSpace.Frame(entry.xform);
             child.transform.localPosition = frame.GetPosition();
@@ -470,7 +485,6 @@ namespace RigExec
             renderer.sharedMaterials = Shared(slots);
             renderers.Add(renderer);
             rendererSlots.Add(slots);
-            return child;
         }
 
         Material[] Shared(int[] slots)

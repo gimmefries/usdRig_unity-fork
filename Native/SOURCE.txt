@@ -1,0 +1,7 @@
+usdRig commit: d9d84d0d648d82a86d27bdc1258582bfe700b0cf
+.rigexec format: 80
+headers:
+  rigExecBinary/format.h
+  rigExecBuiltins/builtins.h
+  rigExecRuntime/runtime.h
+libraries (compiled in from source): rigExecRuntime, rigExecBuiltins and what they link

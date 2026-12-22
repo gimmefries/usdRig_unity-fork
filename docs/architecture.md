@@ -70,7 +70,8 @@ tables the bake reads, `Scripts/` the rig preparation.
 1. keeps both files' bytes in a `RigExecAsset` sub-asset, so a player opens them from memory, in
    the editor and in a built player alike (no file paths);
 2. makes one material per slot of the model, with the pipeline's default shader, in the slot's
-   colour, roughness and metallic when the `.rigmesh` carries them;
+   colour, roughness and metallic when the `.rigmesh` carries them, and with the base colour image
+   it names for the slot, a file beside the `.rigexec`;
 3. checks the files can be played with the loaded library (see [Refusals](#refusals)). If not, it
    stops here: the character imports without its controls, and the import logs one warning;
 4. opens the rig once and builds the controls (`RigControls.Build`): under the character, a
@@ -97,9 +98,13 @@ and `sidecarPath`, for a character that was not imported) it:
 5. executes once, uploads every mesh and binds the controls under `Controls`. The controls'
    current values become the channels' values, so a scene saved posed keeps its pose.
 
+Afterwards the player is either open, or closed with `Problem` saying why. Files the package cannot
+play are refused without an exception (see [Refusals](#refusals)). Any other failure closes what was
+opened, sets `Problem` and is thrown on. `Open()` can be called again once the cause is gone.
+
 In the editor, an undo or redo of a change on a prefab instance makes Unity disable and enable the
-instance's components. Closing there would open the rig again at the enable, about two seconds an
-undo. So during an undo the close waits for the editor's next update, and an enable before then
+instance's components. Closing there would open the rig again at the enable, a wait at every undo.
+So during an undo the close waits for the editor's next update, and an enable before then
 keeps the open rig.
 
 ## Evaluating
@@ -225,8 +230,9 @@ inside a native call, at any depth and from any of its tasks, and a job must be 
 main thread.
 
 **The layout.** While at most two players (`RigExecFrame.SpreadUpTo`) execute in a frame, each
-execute is spread over the pool, which is quickest for one or two. From three, each runs serially
-on one worker, which is as quick for several and uses far less processor time. The count is the
+execute is spread over the pool. From three, each runs serially on one worker, so the characters
+share the pool instead of competing for it. Two is a chosen default; the best number depends on the
+machine and the rigs, and this repository has no measurements of it. The count is the
 larger of the last frame's and this frame's so far. `automaticThreading` (on by default) makes
 this choice; off, the player's `threaded` setting is used as set.
 
@@ -271,7 +277,8 @@ is the writer in this repository, and any tool that writes this format will do.
 **Layout.** The 8 bytes `RIGMESH1`, a little-endian uint32 header length, 4 zero bytes, the header
 (UTF-8 JSON, padded with spaces to a multiple of 8 bytes), then the arrays. The header places each
 array by byte `offset` from the end of the header and its element `count`. Arrays are
-little-endian and 8-byte aligned.
+little-endian and 8-byte aligned. The reader checks the header's length and every array's offset and
+count against the file's size before it reads them.
 
 **Header.**
 
@@ -280,7 +287,7 @@ little-endian and 8-byte aligned.
 | `version` | `1`. The reader refuses any other |
 | `rigexec` | The `.rigexec` it belongs to, e.g. `Biped.rigexec` |
 | `units` | `{"length": "centimetre", "up": "y", "handedness": "right", "winding": "counter-clockwise"}` |
-| `madeWith` | `{"usdRig": "<full commit>"}`: the usdRig the rig files were made with. Required; see [Refusals](#refusals). Other keys are ignored |
+| `madeWith` | `{"usdRig": "<full commit>"}`: the usdRig the rig files were made with. Required; see [Refusals](#refusals). An optional `fit` string, a key of the writer's own, is read into `RigMeshMadeWith.fit` and used for nothing; `prepare_rig.py` does not write it. Other keys are ignored |
 | `meshes` | One entry per point array the rig moves (below) |
 | `controls` | One entry per control the rig publishes a frame for (below) |
 
@@ -293,8 +300,9 @@ little-endian and 8-byte aligned.
 | `vertexPoint` | Array of int32: the body point each render vertex shows |
 | `uv` | Array of float32: a UV per render vertex (two floats each) |
 | `materials` | Material slot names. Every mesh names the same slots, one list for the character |
-| `materialColors` | Optional, four floats per slot: r, g, b, opacity |
-| `materialRoughness`, `materialMetallic` | Optional, one float per slot |
+| `materialColors` | Optional, four floats per slot: r, g, b, opacity. The import uses r, g and b; opacity is not applied |
+| `materialRoughness`, `materialMetallic` | Optional, one float per slot. Used only where `materialColors` covers the slot |
+| `materialTextures` | Optional, one string per slot: the file name of the slot's base colour image, in the same folder as the `.rigexec`, or `""` for none. `prepare_rig.py` does not write it |
 | `polygonsSplit` | How many polygons of five or more corners were fanned into triangles |
 | `xform` | 16 doubles: the mesh to rig space, row-major for row vectors |
 | `submeshes` | Per slot and topology: `material` (slot index), `topology` (`quads` or `triangles`), and an array of int32 render-vertex indices, four or three per polygon, in rig winding |
@@ -329,6 +337,10 @@ commit made its rig files. The library reports its own commit and format (`rxc_u
 - **`FormatProblem`** reads the library's own reason when a `.rigexec` will not open. A format
   version, or the older container, becomes a sentence that names the format; any other reason (a
   damaged file) stays an error.
+
+`RigMeshFile.Read` refuses a damaged `.rigmesh` the same way: one that is cut short, whose header or
+an array does not fit in the file, or that is of another version or in another space. The sentence
+names what does not fit, with the bytes expected and found.
 
 The sentences read like these, with the commit and format of the library in use:
 

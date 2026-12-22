@@ -42,10 +42,19 @@ namespace RigExec.Editor
             asset.sidecar = File.ReadAllBytes(sidecarPath);
             ctx.AddObjectToAsset("rig", asset);
 
-            var sidecar = asset.ReadSidecar();
             var root = new GameObject(name);
             var player = root.AddComponent<RigExecPlayer>();
             player.asset = asset;
+            RigMeshFile sidecar;
+            try
+            {
+                sidecar = asset.ReadSidecar();
+            }
+            catch (RigFilesException refused)
+            {
+                Refused(ctx, asset, root, refused.Message);
+                return;
+            }
             var slots = new List<Material>();
             var shader = DefaultShader();
             var first = sidecar.meshes.Length > 0 ? sidecar.meshes[0] : null;
@@ -77,10 +86,7 @@ namespace RigExec.Editor
             }
             if (problem != null)
             {
-                asset.problem = problem;
-                ctx.LogImportWarning($"{ctx.assetPath}: {problem}");
-                ctx.AddObjectToAsset("character", root);
-                ctx.SetMainObject(root);
+                Refused(ctx, asset, root, problem);
                 return;
             }
             using (rig)
@@ -105,6 +111,15 @@ namespace RigExec.Editor
                 else
                     Debug.Log($"{ctx.assetPath}: no humanoid table {humanoidPath} beside it, so no Humanoid Avatar");
             }
+            ctx.AddObjectToAsset("character", root);
+            ctx.SetMainObject(root);
+        }
+
+        // The character without its controls, and why, said once.
+        static void Refused(AssetImportContext ctx, RigExecAsset asset, GameObject root, string problem)
+        {
+            asset.problem = problem;
+            ctx.LogImportWarning($"{ctx.assetPath}: {problem}");
             ctx.AddObjectToAsset("character", root);
             ctx.SetMainObject(root);
         }

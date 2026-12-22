@@ -152,7 +152,7 @@ rxc_api_version(void)
 const char *
 rxc_version(void)
 {
-    return "rigexec_c 0.3.0 (usdRig " RIGEXEC_C_USDRIG_COMMIT_SHORT ")";
+    return "rigexec_c " RIGEXEC_C_VERSION " (usdRig " RIGEXEC_C_USDRIG_COMMIT_SHORT ")";
 }
 
 const char *

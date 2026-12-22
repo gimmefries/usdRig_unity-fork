@@ -37,7 +37,7 @@ doubles, row-major for row vectors, rig space (translation in elements 12 to 14)
 | Property | Type | |
 | --- | --- | --- |
 | `IsOpen` | `bool` | A rig is open |
-| `Problem` | `string` | Why the files could not be played with this library, in words; null when they opened or none were given |
+| `Problem` | `string` | Why the character is not open, in words: files this package cannot play, or the failure `Open` threw; null when it opened or no files were given |
 | `Rig` | `NativeRig` | The open rig. Not to be touched while `Executing` |
 | `Sidecar` | `RigMeshFile` | The `.rigmesh` as read |
 | `Meshes` | `IReadOnlyList<RigMeshDeformer>` | One per mesh of the `.rigmesh` |
@@ -54,7 +54,7 @@ doubles, row-major for row vectors, rig space (translation in elements 12 to 14)
 
 | Method | |
 | --- | --- |
-| `void Open()` | Opens the rig and builds the meshes, as `OnEnable` does. A refusal sets `Problem` and leaves the player closed; other failures throw |
+| `void Open()` | Opens the rig and builds the meshes, as `OnEnable` does. Afterwards the player is open, or closed with `Problem` set. Files the package cannot play are refused without throwing; any other failure is thrown on after everything opened is closed |
 | `void Close()` | Waits for and drops an execute on the pool, then frees the rig and the meshes |
 | `void BindControls(Transform root)` | Takes the `RigControl` and `RigChannelValue` objects under `root` as the controls. Their current values become the channels' values |
 | `int FindChannel(string input)` | The channel that sets `input`, -1 if none |
@@ -204,7 +204,9 @@ with `Gizmos`; `Segments(..., List<Vector3> into)` gives its line segments in Un
 `rigexec`, `units`, `meshes` (`RigMeshEntry[]`), `controls` (`RigControlEntry[]`), `madeWith`
 (`RigMeshMadeWith`: `usdRig`). The classes mirror the header in
 [architecture.md](architecture.md#the-rigmesh-format); arrays are read into
-`RigMeshEntry.vertexPointIndices`, `uvs` and `RigMeshSubmesh.indices`.
+`RigMeshEntry.vertexPointIndices`, `uvs` and `RigMeshSubmesh.indices`. Every offset and count is checked
+against the file's size first: a file cut short, damaged, of another version or in another space throws
+`RigFilesException`, saying which block does not fit.
 
 `RigMeshDeformer` (`IDisposable`): one render mesh.
 

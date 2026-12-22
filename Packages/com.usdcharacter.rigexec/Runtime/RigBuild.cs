@@ -73,7 +73,8 @@ namespace RigExec
         }
     }
 
-    /// <summary>A character's files that this package's library cannot play; the message says what to do.</summary>
+    /// <summary>A character's files that this package cannot play (made with another usdRig, or a damaged .rigmesh); the
+    /// message says what to do.</summary>
     public sealed class RigFilesException : InvalidOperationException
     {
         public RigFilesException(string message) : base(message) { }

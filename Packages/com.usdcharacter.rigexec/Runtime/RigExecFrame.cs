@@ -9,8 +9,8 @@
 // player starts; a host that drives frames itself (a batch loop, a test) calls them directly.
 //
 // The layout: while at most SpreadUpTo players execute in a frame, each rig's execute is spread over
-// the pool (the quickest for one or two); from more, each runs serially on one worker, which is as
-// quick for several and uses far less processor time. The count is the larger of the last frame's
+// the pool; from more, each runs serially on one worker, so the rigs share the pool instead of
+// competing for it. SpreadUpTo is a chosen default, not a measured optimum. The count is the larger of the last frame's
 // and this frame's so far. Nothing allocates per frame.
 
 using System;

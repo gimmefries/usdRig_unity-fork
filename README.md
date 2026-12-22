@@ -10,8 +10,15 @@ file beside it, the `.rigmesh`, carries what the bake does not: the render mesh 
 material slots) and the control table. The package evaluates the `.rigexec` through `rigexec_c`, a
 flat C API over usdRig's runtime, built from a usdRig checkout into `rigexec_c.dll`.
 
-This package plays usdRig `main` at commit `d9d84d0` (`.rigexec` format 80). It does not play
-usdRig v0.2.0 files (format 32); it refuses them, and files from any other usdRig, in words.
+**Windows x64 only.** The native library is built for Windows x64 and nothing else, so the package
+works in the Windows editor and in Windows x64 players. There is no macOS, Linux, mobile or console
+build.
+
+This package plays usdRig `main` at commit `d9d84d0` (`.rigexec` format 80), the commit pinned in
+[`Native/SOURCE.txt`](Native/SOURCE.txt). It does not play usdRig v0.2.0 files (format 32); it
+refuses them, and files from any other usdRig, in words. When usdRig's format moves, the library is
+rebuilt and the characters are baked again: see
+[docs/rig-preparation.md](docs/rig-preparation.md#when-usdrigs-format-moves).
 
 ```
  usdRig (outside Unity)                                  Unity (this repository)
@@ -29,6 +36,7 @@ usdRig v0.2.0 files (format 32); it refuses them, and files from any other usdRi
 | --- | --- |
 | `Packages/com.usdcharacter.rigexec/` | The package ("RigExec"): runtime, editor importer and tools, EditMode tests. Unity 6000.3 or later, Windows x64, no package dependencies, URP or the built-in pipeline |
 | `Native/` | `rigexec_c`: a flat C API over usdRig's `rigExecRuntime`, built from a usdRig checkout into `rigexec_c.dll`, which the package loads through P/Invoke. Also `rigexec_dump`, a console tool |
+| `Native/SOURCE.txt` | The usdRig commit and `.rigexec` format the native library and the example's files are made from |
 | `MotionTables/` | The Biped's Humanoid tables: `unity_humanoid.json` (Unity's Humanoid bones on the Biped's joints, for the Avatar) and `humanoid_proxy.json` (the proxy skeleton against the Biped's joints and controls, for the motion bake) |
 | `Scripts/prepare_rig.py` | Writes a character's `.rigmesh` (and optionally its `.humanoid.json`) from a usdRig stage. Runs under usdRig's Python |
 | `Scripts/usdrig_env.bat` | Finds usdRig's environment for the rig preparation |
@@ -117,8 +125,8 @@ centimetres, right-handed; Unity is metres and left-handed, so x is negated and 
 
 ## Limits at a glance
 
-- **Windows x64 only.** The C API and the CMake files are written to be portable, but the library
-  has only been built with Visual Studio 2022, and the package marks it for Windows x64.
+- **Windows x64 only,** as said at the top. The C API and the CMake files are written to be
+  portable, but the library has only been built with Visual Studio 2022.
 - **One usdRig.** The library plays the `.rigexec` format of the usdRig commit it was built from.
   Files from another usdRig are refused; make them again with this one.
 - **The native library is not committed.** Run `build_native.bat` first.

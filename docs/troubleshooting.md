@@ -72,16 +72,21 @@ build, and open the project again.
 | Message | Cause and fix |
 | --- | --- |
 | `<file>.rigexec: no sidecar <file>.rigmesh beside it` | Copy the `.rigmesh` into the same folder, with the same name |
-| `<path> is not a .rigmesh file` | The file does not start with `RIGMESH1` |
+| `<path> is not a .rigmesh file (it does not start with RIGMESH1)` | Another kind of file, or a damaged one |
+| `<path>: <what does not fit>; the file is cut short or not a .rigmesh of this version. Copy it again whole, or make it again.` | The header, or the array the message names, does not fit in the file. An interrupted copy is the usual cause |
 | `<path> is .rigmesh version <n>; this package reads 1` | Written by a newer or older writer. Write it again with this repository's `prepare_rig.py` |
 | `<path> is not in the rig space RigSpace converts from` | The header's units are not centimetres, Y-up, right-handed |
 | `no humanoid table <name>.humanoid.json beside it, so no Humanoid Avatar` | Information. Copy a Humanoid table in if you want the Avatar |
 | `no Humanoid Avatar: <reason>` | The table names a joint the rig does not have, or Unity found the Avatar not human. The rest of the character imports |
 
+The four about the `.rigmesh` itself are logged as a warning, and the character imports without its
+controls. The player says the same if it is given such a file.
+
 ## In the scene
 
 | Message or symptom | Cause and fix |
 | --- | --- |
+| `<character> could not be opened: <reason>` in the player's Inspector | Opening failed. The console has the exception, and the reason is one of those below or the runtime's own. Fix it, then disable and enable the player |
 | `<rig> does not move <points path>` | The `.rigmesh` and the `.rigexec` come from different stages or rigs. Make both from the same stage and rig prim |
 | `<points path>: the rig moves <n> points, the sidecar's mesh has <m>` | The same: they come from different versions of the model |
 | `execute: <reason>` | The runtime failed to evaluate. The reason is usdRig's |

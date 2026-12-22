@@ -1,6 +1,8 @@
 // What the package says about the usdRig behind it, and how it refuses files made with another usdRig:
 // the library's own build (RigBuild), the sentences RigFiles writes, and a player and an import handed
-// such files (they must say so once, in words, draw nothing and throw nothing).
+// such files (they must say so once, in words, draw nothing and throw nothing). Then a damaged .rigmesh
+// (cut short, a block outside the file), refused the same way, and an open that fails for any other reason,
+// which must leave the player closed.
 //
 // The test character (RigData/battery.json; RigTestData) is exported with this
 // package's usdRig. Sidecars that name no usdRig or another one are made here from its .rigmesh by
@@ -189,7 +191,127 @@ namespace RigExec.Tests
             Assert.That(placedPlayer.Problem, Is.EqualTo(player.asset.problem));
         }
 
+        [Test]
+        public void AnOpenThatFailsLeavesThePlayerClosedWithTheReasonAndTheNextOpenWorks()
+        {
+            // The rig opens and the first meshes are drawn, then a mesh does not have the rig's point count.
+            var good = File.ReadAllBytes(battery.sidecar);
+            var (rigexec, broken) = Pair("mismatch", battery.rigexec, Rewrite(good, file =>
+            {
+                var meshes = new List<RigMeshEntry>(file.meshes);
+                var extra = JsonUtility.FromJson<RigMeshEntry>(JsonUtility.ToJson(meshes[0]));
+                extra.pointCount++;
+                meshes.Add(extra);
+                file.meshes = meshes.ToArray();
+            }));
+            var go = new GameObject("mismatch");
+            made.Add(go);
+            var player = go.AddComponent<RigExecPlayer>();
+            player.rigexecPath = rigexec;
+            player.sidecarPath = broken;
+            var failed = Assert.Throws<InvalidDataException>(() => player.Open());
+            Assert.That(player.IsOpen, Is.False);
+            Assert.That(player.Rig, Is.Null);
+            Assert.That(player.Meshes.Count, Is.EqualTo(0));
+            Assert.That(player.transform.childCount, Is.EqualTo(0), "nothing left drawn");
+            Assert.That(player.Problem, Does.Contain(failed.Message));
+            player.sidecarPath = battery.sidecar;
+            player.Open();
+            Assert.That(player.IsOpen);
+            Assert.That(player.Problem, Is.Null);
+            Assert.That(player.transform.childCount, Is.EqualTo(player.Meshes.Count));
+            Assert.That(player.Meshes.Count, Is.GreaterThan(0));
+        }
+
+        static RigFilesException Refused(byte[] data)
+        {
+            var refused = Assert.Throws<RigFilesException>(() => RigMeshFile.Read(data, "hero"));
+            Assert.That(refused.Message, Does.StartWith("hero: "));
+            Assert.That(refused.Message, Does.Contain("the file is cut short or not a .rigmesh of this version"));
+            TestContext.Out.WriteLine(refused.Message);
+            return refused;
+        }
+
+        static byte[] First(byte[] data, int count)
+        {
+            var part = new byte[count];
+            Array.Copy(data, part, count);
+            return part;
+        }
+
+        [Test]
+        public void ARigmeshCutShortIsRefusedInWords()
+        {
+            var good = File.ReadAllBytes(battery.sidecar);
+            int header = BitConverter.ToInt32(good, 8);
+            StringAssert.Contains("this file has 10", Refused(First(good, 10)).Message);
+            StringAssert.Contains($"the header should be {header} bytes and {header / 2} are there", Refused(First(good, 16 + header / 2)).Message);
+            int half = (good.Length - 16 - header) / 2;   // of the arrays: the header alone can be most of the file
+            StringAssert.Contains($"{half} bytes follow the header", Refused(First(good, 16 + header + half)).Message);
+            // The last block, by its last byte.
+            var file = RigMeshFile.Read(good, "hero");
+            long end = 0;
+            foreach (var mesh in file.meshes)
+            {
+                end = Math.Max(end, Math.Max(mesh.vertexPoint.offset + 4L * mesh.vertexPoint.count, mesh.uv.offset + 4L * mesh.uv.count));
+                foreach (var sub in mesh.submeshes)
+                    end = Math.Max(end, sub.offset + 4L * sub.count);
+            }
+            Assert.DoesNotThrow(() => RigMeshFile.Read(First(good, (int)(16 + header + end)), "hero"));
+            Refused(First(good, (int)(16 + header + end - 1)));
+            // A player says it as it says any refusal: closed, the reason kept, nothing thrown.
+            var (rigexec, sidecar) = Pair("cut", battery.rigexec, First(good, 16 + header + half));
+            var player = Player("cut", rigexec, sidecar);
+            Assert.That(player.IsOpen, Is.False);
+            StringAssert.Contains("cut short", player.Problem);
+        }
+
+        [Test]
+        public void ARigmeshBlockOutsideTheFileIsRefusedByName()
+        {
+            var good = File.ReadAllBytes(battery.sidecar);
+            foreach (long offset in new[] { good.Length, long.MaxValue, -8 })
+            {
+                string message = Refused(Rewrite(good, file => file.meshes[0].uv.offset = offset)).Message;
+                StringAssert.Contains("'s uv should be", message);
+                StringAssert.Contains($"at byte {offset} after the header", message);
+            }
+        }
+
+        [Test]
+        public void ARigmeshCountThatOverflowsIsRefused()
+        {
+            var good = File.ReadAllBytes(battery.sidecar);
+            // Four times this is 4 in 32 bits, which would fit.
+            StringAssert.Contains("submeshes[0] should be 1073741825 values (4294967300 bytes)",
+                                  Refused(Rewrite(good, file => file.meshes[0].submeshes[0].count = 0x40000001)).Message);
+            StringAssert.Contains("'s vertexPoint should be -1 values", Refused(Rewrite(good, file => file.meshes[0].vertexPoint.count = -1)).Message);
+        }
+
+        [Test]
+        public void ACutShortRigmeshImportsWithoutControlsAndSaysWhy()
+        {
+            AssetDatabase.CreateFolder("Assets", OlderFolder.Substring("Assets/".Length));
+            var good = File.ReadAllBytes(battery.sidecar);
+            File.WriteAllBytes(Path.Combine(OlderFolder, "cut.rigmesh"), First(good, good.Length / 2));
+            File.Copy(battery.rigexec, Path.Combine(OlderFolder, "cut.rigexec"));
+            AssetDatabase.Refresh();
+            var root = AssetDatabase.LoadAssetAtPath<GameObject>(OlderFolder + "/cut.rigexec");
+            Assert.That(root, Is.Not.Null, "the character imports, to say what is wrong with it");
+            StringAssert.Contains("the file is cut short", root.GetComponent<RigExecPlayer>().asset.problem);
+            Assert.That(root.transform.Find(RigControls.RootName), Is.Null);
+        }
+
         // ---- helpers
+
+        /// <summary>A .rigmesh with its header changed by `change`; the arrays are untouched.</summary>
+        static byte[] Rewrite(byte[] data, Action<RigMeshFile> change)
+        {
+            int length = BitConverter.ToInt32(data, 8);
+            var file = JsonUtility.FromJson<RigMeshFile>(Encoding.UTF8.GetString(data, 16, length));
+            change(file);
+            return WithHeader(data, JsonUtility.ToJson(file));
+        }
 
         RigExecPlayer Player(string name, string rigexec, string sidecar)
         {
@@ -229,6 +351,12 @@ namespace RigExec.Tests
             header = Regex.Replace(header, @",""madeWith"":\{[^}]*\}", "");
             if (commit != null)
                 header = header.Substring(0, header.Length - 1) + $",\"madeWith\":{{\"usdRig\":\"{commit}\"}}}}";
+            return WithHeader(data, header);
+        }
+
+        static byte[] WithHeader(byte[] data, string header)
+        {
+            int length = BitConverter.ToInt32(data, 8);
             var bytes = new List<byte>(Encoding.UTF8.GetBytes(header));
             while (bytes.Count % 8 != 0)
                 bytes.Add((byte)' ');
