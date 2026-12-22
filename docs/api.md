@@ -268,41 +268,43 @@ name; `joint`, a rig joint's name); `static RigHumanoidTable FromJson(string)`.
 
 ## Motion
 
-`Runtime/RigMotion.cs` and `Runtime/RigNpz.cs`.
+`Runtime/RigMotion.cs`.
 
 | `RigMotionTable` | |
 | --- | --- |
 | `static RigMotionTable FromJson(string json)` | |
-| fields | `about`, `source`, `format` (`kimodo-npz` or `unity-humanoid`), `rigUnitsPerSourceUnit`, `frameRate`, `joints`, `parents`, `hips`, `ground`, `targetGround`, `contacts`, `bones`, `controls`, `holds`, `gaze`, `gazeNeck`, `options`, `groups`, `applied` |
-| `RigMotionTable WithOptions(IEnumerable<string> names)` | A copy with the options applied: bone keys set, controls left out of the solve, holds changed or added. `applied` lists every choice made. No names: the table's defaults |
+| fields | `about`, `source`, `format` (`unity-humanoid` for Humanoid clips; a motion reader names its own), `rigUnitsPerSourceUnit`, `frameRate`, `joints`, `parents`, `hips`, `ground`, `targetGround`, `contacts`, `bones`, `controls`, `holds`, `gaze`, `gazeNeck`, `travel`, `knee`, `feet`, `footPin`, `options`, `groups`, `applied` |
+| `RigMotionTable WithOptions(IEnumerable<string> names)` | A copy with the options applied: bone keys set, controls left out of the solve, holds changed or added, the table's leg keys set. `applied` lists every choice made. No names: the table's defaults |
 | `string[] CheckOptions(IEnumerable<string> names)` | The names as options of the table, in its order. An unknown option, or two of one group, throws `ArgumentException` saying so |
 | `string[] Chosen(IEnumerable<string> names)` | Every choice the names make, a group's default where they name none |
 | `Dictionary<string, string> Recorded(string[] tableOptions)` | Which option of each group a record was baked with. Null `tableOptions` (an old record) gives each group's `before` |
 | `static string Match(RigMotionBone bone)` | `source` (the default) or `turn` |
 
-`RigMotionOption` (`name`, `group`, `default`, `label`, `about`, `bones`, `unsolved`, `holds`),
-`RigMotionGroup` (`name`, `label`, `before`, `about`), `RigMotionBone`, `RigMotionBoneKeys`,
+`RigMotionOption` (`name`, `group`, `default`, `label`, `about`, `bones`, `unsolved`, `holds`, `set`),
+`RigMotionSet` (`travel`, `knee`, `feet`, `footPin`), `RigMotionGroup` (`name`, `label`, `before`,
+`about`), `RigMotionBone`, `RigMotionBoneKeys`,
 `RigMotionControl`, `RigMotionHold` and `RigMotionContact` mirror the table's JSON.
 
 `RigMotionRecord`: what a bake was made with, as a saved clip's importer `userData` holds it:
-`table`, `rootMotion` (`inplace` or `travel`), `pinFeet`, `levelGaze`, `sweeps`, `tableOptions`.
+`table`, `rootMotion` (`inplace` or `travel`), `pinFeet`, `levelGaze`, `sweeps`, `tableOptions`, then
+`name`, `source`, `prompt`, `frames`, `frameRate`, `calibration`, `scale` and `travelScale`.
 `static RigMotionRecord FromJson(string)` returns null for none.
 
 `RigRootMotion`: `Travel` (the travel stays in the body controls) or `InPlace` (it comes out, as
 root motion).
 
-`RigMotionClip`: a source motion in rig space. `static FromKimodo(Dictionary<string, NpyArray> npz,
-RigMotionTable, RigRootMotion)`; `static FromFrames(...)` from world rotations and positions;
-`static bool[] FindContacts(...)` finds planted frames from the feet's height and speed.
+`RigMotionClip`: a source motion in rig space (Y-up, centimetres, right-handed).
+`static FromFrames(RigMotionTable table, double frameRate, RigQuaternion[] rotations, double[] positions,
+bool[] contacts, double[] root, RigRootMotion rootMotion)`: each joint's world rotation per frame
+(`[frame * joints + joint]`, identity at the source's rest), its world position (3 values per
+rotation), one contact flag per frame and entry of the table's `contacts` (or null), and per frame
+the root's x, z and turn about the vertical in degrees. `static bool[] FindContacts(table,
+positions, frameRate)` finds planted frames from the contact joints' height and speed.
 
 `RigMotionMap`: the solver. `RigMotionMap(NativeRig rig, Transform controlsRoot, RigMotionTable
 table)`; `PinFeet`, `LevelGaze`; `Prepare(RigMotionClip)`; `Solve(int frame, int sweeps)`, after which
 `Controls[i].channels` hold the solved channels; `Targets(int frame)`, `Reset()`; `Executes`,
-`Scale`.
-
-`RigNpz` (static): `Dictionary<string, NpyArray> Read(string path)` and `Read(byte[], string name)`
-read a NumPy `.npz` (stored or deflated); little-endian floats, integers and booleans in C order.
-`NpyArray`: `name`, `descr`, `shape`, `values` (doubles).
+`Scale`, `TravelScale`.
 
 ## Editor
 
@@ -310,23 +312,65 @@ Namespace `RigExec.Editor`.
 
 | Type | |
 | --- | --- |
-| `RigExecImporter` | `ScriptedImporter` for `.rigexec`, version 4 |
+| `RigExecImporter` | `ScriptedImporter` for `.rigexec`, version 5 |
 | `RigExecPlayerEditor`, `RigExecImporterEditor` | The inspectors that show `RigBuild.Describe()` and the refusal |
 | `RigExecSample` | `static string MakeSampleScene(string rigexec)` returns the scene's path; `static AnimationClip WalkClip(GameObject character)`; `const float Cycle` (1.2 s) |
 | `RigMotionBake` | The bake, below |
 | `RigMotionBakeWindow` | Its window: `static void Open(Object selected)` |
+| `RigMotionReader` | A kind of motion the bake reads, below |
+| `RigClipCurves` | The curves a clip on the controls is made of: `Control`, `Field`, `Hold`, `Root` |
 | `RigHumanoidSource` | `static Avatar AvatarOf(GameObject character)`; `static RigMotionClip Read(GameObject character, AnimationClip clip, RigMotionTable table, RigRootMotion rootMotion)` |
 
 | `RigMotionBake` | |
 | --- | --- |
-| `Result Bake(GameObject character, string npzPath, string tableJson, RigRootMotion rootMotion, int sweeps = 3, bool pinFeet = true, double levelGaze = 0, IEnumerable<string> options = null)` | Solves a Kimodo clip on a scene instance and makes the clip; writes nothing |
+| `Result Bake(GameObject character, Object motion, string tableJson, RigRootMotion rootMotion, int sweeps = 3, bool pinFeet = true, double levelGaze = 0, IEnumerable<string> options = null)` | Reads a project asset with the reader that takes it and solves it on a scene instance; writes nothing. A table of another format than the reader's is refused |
 | `Result Bake(GameObject character, RigMotionClip source, RigRootMotion rootMotion, string name, int sweeps = 3, bool pinFeet = true, double levelGaze = 0)` | Solves a source already read, with its table as it is |
 | `Result BakeHumanoid(GameObject character, AnimationClip humanoid, string tableJson, ...)` | The same for a Humanoid clip, played on the character's proxy |
-| `AnimationClip BakeToAsset(...)`, `AnimationClip BakeHumanoidToAsset(...)` | Bake and save at `clipPath`, with the record in its importer's `userData`. `tableName` is recorded as `table` |
-| `RigMotionRecord ReadRecord(AnimationClip clip)` | The record a saved clip carries; null for none |
+| `AnimationClip BakeToAsset(GameObject character, Object motion, ...)`, `AnimationClip BakeHumanoidToAsset(...)` | Bake and save at `clipPath`, with the record in its importer's `userData`. `tableName` is recorded as `table` |
+| `AnimationClip Save(GameObject character, string from, Result result, string clipPath)` | Saves a result read some other way (a file outside the project, say); `from` is recorded as `source` |
+| `void RootCurves(Result result, out double[] x, out double[] z, out double[] turn)` | The travel taken out of the pose, as written to the root motion curves |
+| `void Register(RigMotionReader reader)`, `IReadOnlyList<RigMotionReader> Readers`, `RigMotionReader ReaderFor(Object motion)` | Adds a reader (one of the same type is replaced); the readers, the Humanoid one first; the one that takes an asset, or null |
+| `RigMotionRecord ReadRecord(AnimationClip clip)` | The record a saved clip carries; null for none. Registered record readers are asked first |
+| `void RegisterRecordReader(Func<string, RigMotionRecord> read)` | For an importer that keeps a clip's record in a sub-asset: from the clip's asset path to its record, or null when the clip is not its own |
 
 `Result` holds the `clip`, the `source`, the `map`, the solved `channels` and the `targets` per
 frame, the `seconds` and `executes` it took, and the `record`.
+
+### Motion readers
+
+`RigMotionReader` (abstract) is a kind of motion the bake reads. Unity Humanoid clips are one, built
+in. Another skeleton's files come in through a reader of their own:
+
+| Member | |
+| --- | --- |
+| `string Format` | The table format it reads (a table's `format`) |
+| `string Takes` | What it takes, in a few words for the bake window ("a Unity Humanoid clip") |
+| `bool Accepts(Object motion)` | Whether a project asset is one it reads |
+| `string TableSearch` | Optional: an `AssetDatabase` search that finds its tables, the window's first guess |
+| `RigMotionClip Read(GameObject character, Object motion, RigMotionTable table, RigRootMotion rootMotion)` | The motion on the table's skeleton, usually through `RigMotionClip.FromFrames`. The table's options are applied already |
+
+```csharp
+sealed class MyReader : RigMotionReader
+{
+    public override string Format => "my-format";
+    public override string Takes => "a .my clip";
+    public override string TableSearch => "t:TextAsset my_table";
+    public override bool Accepts(UnityEngine.Object motion) =>
+        AssetDatabase.GetAssetPath(motion).EndsWith(".my");
+    public override RigMotionClip Read(GameObject character, UnityEngine.Object motion,
+                                       RigMotionTable table, RigRootMotion rootMotion) =>
+        RigMotionClip.FromFrames(table, table.frameRate, /* rotations, positions, contacts, root */ rootMotion);
+}
+
+[InitializeOnLoad]
+static class MyReaderRegistration
+{
+    static MyReaderRegistration() => RigMotionBake.Register(new MyReader());
+}
+```
+
+Once registered, the bake window, its menu, `RigMotionBake.Bake` and `BakeToAsset` take the reader's
+files.
 
 ## The C API
 

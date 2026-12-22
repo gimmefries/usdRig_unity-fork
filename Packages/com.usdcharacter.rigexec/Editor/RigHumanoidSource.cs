@@ -5,7 +5,8 @@
 // the proxy as it would at run time, and moves the copy's root by the clip's root motion. The proxy's
 // joints are the rig's own deform joints, resting where the rig's do with no rotation, so each joint's
 // world rotation is already rest-relative and its world place is where the rig's joint should go: the
-// source for the same bake a Kimodo clip goes through (MotionTables/humanoid_proxy.json for the Biped).
+// source for the same bake any other skeleton's motion goes through (MotionTables/humanoid_proxy.json for
+// the Biped).
 // The root (its place on the floor and its turn) is the copy's, which is how Unity applies root motion;
 // planted frames come from the feet (RigMotionClip.FindContacts), as Humanoid clips carry no flags.
 

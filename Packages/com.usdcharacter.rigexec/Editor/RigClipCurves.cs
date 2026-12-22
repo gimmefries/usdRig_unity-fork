@@ -1,5 +1,5 @@
 // The curves a motion clip on a character's controls is made of, for both ways a clip gets there: baked
-// here from another skeleton (RigMotionBake) and imported already solved (RigMotionImporter). One key a
+// here from another skeleton (RigMotionBake) and imported already solved (Control, Hold, Root). One key a
 // frame, straight lines between keys; a control's translate and rotate channels as its Transform's local
 // position and rotation through the control's own conversion (RigControl.Local), its other channels and
 // held channels as RigChannelValue curves; the travel as the generic root motion curves an Animator

@@ -22,7 +22,6 @@
 # Binary: the baked rig, its sidecar and the built native library.
 *.rigexec binary
 *.rigmesh binary
-*.npz     binary
 *.dll     binary
 *.pdb     binary
 *.exe     binary

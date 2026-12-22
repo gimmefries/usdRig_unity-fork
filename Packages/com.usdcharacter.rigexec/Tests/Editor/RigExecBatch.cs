@@ -13,9 +13,9 @@
 //                                       back: per frame the targets, where the played rig put
 //                                       its joints and the source skeleton, with pictures from
 //                                       cameras that follow the hips
-//   RigExec.Tests.RigExecBatch.Library  an imported motion clip file (.rigmotion) played on its
-//                                       character through an Animator that applies root motion,
-//                                       pictured at given frames from cameras that follow it
+//   RigExec.Tests.RigExecBatch.Library  an imported clip played on its character through an
+//                                       Animator that applies root motion, pictured at given
+//                                       frames from cameras that follow it
 //
 // All read a JSON job named by -rigexecJob <file>. Cameras are given in rig space
 // and converted through RigSpace like everything else. Unity must run with graphics
@@ -537,7 +537,7 @@ namespace RigExec.Tests
             return sorted.Length > 0 ? sorted[Math.Min(sorted.Length - 1, (int)(fraction * sorted.Length))] : 0;
         }
 
-        // ---- Motion: Kimodo clips or Humanoid clips baked onto the controls (RigMotionBake), played back ----
+        // ---- Motion: motion a reader takes (Humanoid clips, or a registered kind's files) baked onto the controls (RigMotionBake), played back ----
 
         [Serializable]
         public class MotionJob
@@ -548,7 +548,7 @@ namespace RigExec.Tests
             public int sweeps = 3;
             public bool pinFeet = true;     // hold planted feet on the contact flags
             public double levelGaze;        // the share of the clip's average face pitch to take out
-            public string[] clips;          // .npz asset paths, or Humanoid .anim clips (with a unity-humanoid table)
+            public string[] clips;          // asset paths of motion a reader takes (RigMotionBake.ReaderFor), with a table of its format
             public string clipFolder;       // where the .anim files go, an asset folder
             public string output;           // reports and pictures
             public string prefix = "motion_";
@@ -613,7 +613,7 @@ namespace RigExec.Tests
                     throw new ArgumentException($"{job.asset} is not an imported character");
                 string tableJson = File.ReadAllText(job.table);
                 var rootMotion = job.rootMotion == "travel" ? RigRootMotion.Travel : RigRootMotion.InPlace;
-                foreach (var npz in job.clips)
+                foreach (var path in job.clips)
                 {
                     var character = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
                     var player = character.GetComponent<RigExecPlayer>();
@@ -621,14 +621,15 @@ namespace RigExec.Tests
                     clay.SetFloat("_Glossiness", 0.25f);
                     player.materials = new[] { clay };
                     player.Open();
-                    string name = Path.GetFileNameWithoutExtension(npz);
-                    bool humanoid = npz.EndsWith(".anim", StringComparison.OrdinalIgnoreCase);
-                    string anim = $"{job.clipFolder}/{name}{(humanoid ? "_controls" : "")}.anim";
-                    RigMotionBake.Result result;
-                    var clip = humanoid
-                        ? RigMotionBake.BakeHumanoidToAsset(character, AssetDatabase.LoadAssetAtPath<AnimationClip>(npz), tableJson, rootMotion, job.sweeps,
-                                              anim, out result, job.pinFeet, job.levelGaze)
-                        : RigMotionBake.BakeToAsset(character, npz, tableJson, rootMotion, job.sweeps, anim, out result, job.pinFeet, job.levelGaze);
+                    string name = Path.GetFileNameWithoutExtension(path);
+                    // An .anim's controls clip goes beside it under another name.
+                    bool anClip = path.EndsWith(".anim", StringComparison.OrdinalIgnoreCase);
+                    string anim = $"{job.clipFolder}/{name}{(anClip ? "_controls" : "")}.anim";
+                    var motion = anClip ? AssetDatabase.LoadAssetAtPath<AnimationClip>(path) : AssetDatabase.LoadMainAssetAtPath(path);
+                    if (motion == null)
+                        throw new ArgumentException($"{path} is not an asset");
+                    var clip = RigMotionBake.BakeToAsset(character, motion, tableJson, rootMotion, job.sweeps, anim, out var result,
+                                                         job.pinFeet, job.levelGaze);
                     var report = Play(job, character, player, clip, result, name);
                     report.anim = anim;
                     report.rootMotion = job.rootMotion;
@@ -653,7 +654,8 @@ namespace RigExec.Tests
         [Serializable]
         public class LibraryJob
         {
-            public string clip;             // the imported .rigmotion
+            public string clip;             // the imported clip
+            public string character;        // the imported character it plays on (a .rigexec)
             public string output;
             public string prefix = "library_";
             public int width = 600, height = 800;
@@ -669,10 +671,10 @@ namespace RigExec.Tests
                 Directory.CreateDirectory(job.output);
                 EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
                 var clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(job.clip);
-                var info = AssetDatabase.LoadAssetAtPath<RigMotionInfo>(job.clip);
-                if (clip == null || info == null)
-                    throw new ArgumentException($"{job.clip} is not an imported motion clip");
-                var character = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(info.character));
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(job.character ?? "");
+                if (clip == null || prefab == null)
+                    throw new ArgumentException($"{job.clip} is not an imported clip, or {job.character} not an imported character");
+                var character = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
                 var player = character.GetComponent<RigExecPlayer>();
                 player.SetThreaded(false);
                 var animator = character.AddComponent<Animator>();
@@ -683,10 +685,10 @@ namespace RigExec.Tests
                 graph.Play();
                 var setup = Stage(new Job { width = job.width, height = job.height });
                 var wanted = new HashSet<int>(job.frames);
-                int frames = info.record.frames;
+                int frames = Mathf.RoundToInt(clip.length * clip.frameRate) + 1;
                 for (int f = 0; f < frames; f++)
                 {
-                    graph.Evaluate(f == 0 ? 0 : 1f / (float)info.record.frameRate);
+                    graph.Evaluate(f == 0 ? 0 : 1f / clip.frameRate);
                     if (!wanted.Contains(f))
                         continue;
                     player.Evaluate();

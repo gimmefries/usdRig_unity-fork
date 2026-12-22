@@ -9,11 +9,11 @@
 | **The native library is not committed** | It is a build product. Run `build_native.bat` |
 | **The `.rigmesh` comes from outside Unity** | `Scripts/prepare_rig.py` writes it from a usdRig stage, under usdRig's Python. Any tool that writes the format will do |
 | **Rig space is assumed** | The `.rigmesh` must say centimetres, Y-up, right-handed, as the Biped is. `prepare_rig.py` writes that label without converting a stage in other units |
-| **No Kimodo finger motion** | `kimodo_soma77.json` maps no finger joints, so a Kimodo bake leaves the fingers at rest. Humanoid clips drive the finger FK controls. Neither drives the face |
+| **No face motion** | Humanoid clips drive the finger FK controls, not the face |
 | **Motion tables are the Biped's** | They name the Biped's joints and controls. Another rig needs its own tables |
 | **Humanoid clips are baked, not played** | The Avatar is for the bake. An Animator playing a Humanoid clip on the character does not pose it |
 | **No IK/FK matching** | Setting `ikfk` flips the limb to wherever the other half's controls put it |
-| **No textures** | Materials get the model's preview-surface colour, roughness and metallic. UVs are kept; add textures to the materials by hand |
+| **Base colour only** | Materials get the model's preview-surface colour, roughness and metallic, and the base colour image the `.rigmesh` names for a slot. UVs are kept; add other textures to the materials by hand |
 | **Smooth normals** | Normals are recomputed from the posed points every evaluation. Hard edges and authored normals are not kept |
 | **The sample walk is the Biped's** | Make Sample Scene keys the Biped's control names; another rig fails with `no control <name>` |
 | **Plug-in movers** | A deformer usdRig plays through a library of its own, outside its built-in kernels, has no kernel in `rigexec_c`. The runtime reports it in `rxc_diagnostic` (`NativeRig.Diagnostics()`) |
@@ -96,14 +96,15 @@ build, and open the project again.
 
 | Message | Cause and fix |
 | --- | --- |
-| `Needs an .npz or a Humanoid clip, a character in the scene with its controls, a motion table and a clip path under Assets/ ending .anim.` | One of those is missing. The `.npz` and the table must be under `Assets` |
-| `the table reads <format> clips; this command reads kimodo-npz` | The table is for Humanoid clips. Use `kimodo_soma77.json` for an `.npz` |
+| `Needs a Unity Humanoid clip, a character in the scene with its controls, a motion table and a clip path under Assets/ ending .anim.` | One of those is missing. The clip and the table must be under `Assets`. With a motion reader registered, the sentence names what it takes too |
+| `the table reads <format> motion; <motion> needs a <format> table` | The table is for another kind of motion. Use `humanoid_proxy.json` for a Humanoid clip |
+| `no motion reader takes <path>` | `RigMotionBake.Bake` was given an asset that is neither a Humanoid clip nor a file a registered reader takes |
 | `<character> has no Humanoid Avatar (its importer makes one when a humanoid table is beside it)` | Put `<name>.humanoid.json` beside the `.rigexec` and re-import |
 | `<clip> is not a Humanoid clip` | The clip's rig is Generic. Set its import to Humanoid |
 | `the motion table has no option <name> (...)` | An option name the table does not have |
 | `<a> and <b> are both <group> choices, and a bake takes one; pick one` | Two options of one group were given |
 | `<character> has no Controls` | The character imported without its controls (a refusal), or is not an imported `.rigexec` |
-| `the source skeleton has no joint <name>` | The `.npz` is not a Kimodo SOMA 77-joint clip, or the table does not fit it |
+| `the source skeleton has no joint <name>` | The table names a joint its own skeleton (`joints`) does not have |
 
 ## Building
 

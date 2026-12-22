@@ -164,7 +164,7 @@ joints Unity's Humanoid has a place for. A rig built from the Biped template can
 
 ### The motion tables
 
-`MotionTables/kimodo_soma77.json` (Kimodo's SOMA 77-joint skeleton) and
-`MotionTables/humanoid_proxy.json` (the Humanoid proxy skeleton) map a source skeleton onto the
-Biped's deform joints and controls. They name the Biped's joints and controls, so they fit rigs
-built from the Biped template. See [editor-workflow.md](editor-workflow.md#baking-motion).
+`MotionTables/humanoid_proxy.json` (the Humanoid proxy skeleton) maps a source skeleton onto the
+Biped's deform joints and controls. It names the Biped's joints and controls, so it fits rigs built
+from the Biped template. A motion reader brings tables of its own format. See
+[editor-workflow.md](editor-workflow.md#baking-motion).

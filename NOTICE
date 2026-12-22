@@ -26,11 +26,8 @@ by Scripts/prepare_rig.py from the same stage. They are usdRig material under us
 The Biped's eye shader in usdRig (the Squarebit Eye shader, under its own EULA) is not included: the
 import gives the eye material a plain colour.
 
-The motion tables under `MotionTables` name the joints of two skeletons so that clips made for them
-can be baked onto a rig's controls. They contain no motion data and no code from either:
-  - Unity's Humanoid bones (HumanBodyBones).
-  - The SOMA 77-joint skeleton of the clips NVIDIA's Kimodo writes. Kimodo's code is Apache-2.0 and
-    its models are under the NVIDIA Open Model License; clips you generate with it are yours to use
-    under those terms. Nothing of Kimodo is included here.
+The motion tables under `MotionTables` name Unity's Humanoid bones (HumanBodyBones) against the
+Biped's joints and controls, so that Humanoid clips can be baked onto a rig's controls. They contain
+no motion data and no code from Unity.
 
 No code has been taken from the usdRig Unreal, Godot or Maya plugins.

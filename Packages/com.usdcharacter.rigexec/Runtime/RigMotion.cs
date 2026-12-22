@@ -149,7 +149,7 @@ namespace RigExec
     {
         public string about;
         public string source;
-        public string format;                 // kimodo-npz
+        public string format;                 // the kind of motion it reads, e.g. "unity-humanoid"
         public double rigUnitsPerSourceUnit = 1;
         public double frameRate = 30;
         public string[] joints;               // the source's joints, in the clip's order
@@ -389,7 +389,7 @@ namespace RigExec
         }
     }
 
-    /// <summary>What a bake was made with, in the shape of a motion clip file's "options" (docs: the .rigmotion file):
+    /// <summary>What a bake was made with, in the shape of the reference Python bake's clip file's "options":
     /// the table's file name, the travel ("inplace" or "travel"), the feet pinned, the gaze levelled, the sweeps, and
     /// every choice of the table (tableOptions; RigMotionTable.Chosen). Then what the clip is: its name, the source it
     /// was made from (a file, and the prompt that generated it where one did), its frames and rate, and the short hash
@@ -445,7 +445,7 @@ namespace RigExec
         public int contactCount;
         public double[] root;               // per frame: x, z (rig units) and the turn about y (degrees) taken out
 
-        /// <summary>A clip from frames already in rig space: world rotations (identity at the source's rest) and
+        /// <summary>A clip from frames already in rig space (how a motion reader makes one: docs/api.md): world rotations (identity at the source's rest) and
         /// positions per frame and joint, contact flags in the table's order, and per frame the root (x, z, the
         /// turn in degrees) for root motion.</summary>
         public static RigMotionClip FromFrames(RigMotionTable table, double frameRate, RigQuaternion[] rotations, double[] positions,
@@ -505,54 +505,6 @@ namespace RigExec
         /// <summary>FindContacts' thresholds: rig units (cm) above the joint's lowest, and rig units a second.</summary>
         public const double PlantHeight = 3, PlantSpeed = 20, LiftHeight = 5, LiftSpeed = 40;
 
-        public static RigMotionClip FromKimodo(Dictionary<string, NpyArray> npz, RigMotionTable table, RigRootMotion rootMotion)
-        {
-            NpyArray Array(string name) =>
-                npz.TryGetValue(name, out var array) ? array : throw new ArgumentException($"the clip has no {name} array");
-            var rotations = Array("global_rot_mats");
-            var positions = Array("posed_joints");
-            int frames = rotations.Dimension(0), joints = rotations.Dimension(1);
-            if (joints != table.joints.Length || positions.Dimension(0) != frames || positions.Dimension(1) != joints)
-                throw new ArgumentException($"the clip has {joints} joints over {frames} frames; the table's skeleton has {table.joints.Length}");
-            var clip = new RigMotionClip
-            {
-                table = table, frames = frames, joints = joints, frameRate = table.frameRate,
-                rotations = new RigQuaternion[frames * joints], positions = new double[3 * frames * joints],
-                root = new double[3 * frames]
-            };
-            var m = new double[9];
-            double units = table.rigUnitsPerSourceUnit;
-            for (int i = 0; i < frames * joints; i++)
-            {
-                System.Array.Copy(rotations.values, 9 * i, m, 0, 9);
-                clip.rotations[i] = RigQuaternion.FromMatrix(m);
-                for (int c = 0; c < 3; c++)
-                    clip.positions[3 * i + c] = positions.values[3 * i + c] * units;
-            }
-            if (npz.TryGetValue("foot_contacts", out var contacts))
-            {
-                clip.contactCount = contacts.Stride;
-                clip.contacts = new bool[contacts.Length];
-                for (int i = 0; i < contacts.Length; i++)
-                    clip.contacts[i] = contacts.values[i] != 0;
-            }
-            var path = npz.TryGetValue("smooth_root_pos", out var smooth) ? smooth : Array("root_positions");
-            npz.TryGetValue("global_root_heading", out var heading);
-            double Yaw(int f) => heading == null ? 0 : Math.Atan2(heading.values[2 * f + 1], heading.values[2 * f]) * 180 / Math.PI;
-            double yaw0 = Yaw(0);
-            for (int f = 0; f < frames; f++)
-            {
-                clip.root[3 * f] = path.values[3 * f] * units;
-                clip.root[3 * f + 1] = path.values[3 * f + 2] * units;
-                double turn = Yaw(f) - yaw0;
-                clip.root[3 * f + 2] = turn - 360 * Math.Round(turn / 360);
-            }
-            if (rootMotion == RigRootMotion.InPlace)
-                clip.TakeOutRoot();
-            clip.Rest();
-            return clip;
-        }
-
         /// <summary>The motion with each frame's root (its place on the floor and its turn) taken out.</summary>
         void TakeOutRoot()
         {
@@ -575,7 +527,7 @@ namespace RigExec
         }
 
         // The rest pose: each joint's offset from its parent, in the parent's frame, is the same in every
-        // frame; laid out with every rotation identity it is the source's rest (a T-pose for Kimodo).
+        // frame; laid out with every rotation identity it is the source's rest (often a T-pose).
         void Rest()
         {
             restPositions = new double[3 * joints];

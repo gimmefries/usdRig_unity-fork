@@ -3,7 +3,7 @@
 // Most of these tests compare the package against data made outside Unity, by the tool chain the
 // package came from: a character exported with a pose battery (battery.json: for each pose the rig
 // evaluator's posed points and control frames, and the character imported under Assets/RigTest), the
-// motion tables, Python bakes of a Kimodo walk for the agreement test, and an export from usdRig
+// motion tables, reference bakes for the agreement tests, and an export from usdRig
 // v0.2.0 for the refusals. The folder is the one RIGEXEC_TEST_DATA names, else RigData in the Unity
 // project. A test whose data is not there is ignored, saying what it needs, rather than failed.
 //
@@ -16,7 +16,7 @@ using NUnit.Framework;
 
 namespace RigExec.Tests
 {
-    internal static class RigTestData
+    public static class RigTestData
     {
         public static string Folder
         {

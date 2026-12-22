@@ -20,7 +20,7 @@ usdRig v0.2.0 files (format 32); it refuses them, and files from any other usdRi
                   --prepare_rig.py--> Biped.rigmesh -------+--> RigExecImporter --> prefab: player,
  MotionTables/unity_humanoid.json --> Biped.humanoid.json -+                        Controls, Avatar
  usdRig sources --build_native.bat--> rigexec_c.dll ----------> RigExecPlayer (the rig, every frame)
- Kimodo .npz or Humanoid clip + MotionTables/*.json ----------> motion bake --> AnimationClip
+ Humanoid clip + MotionTables/humanoid_proxy.json ------------> motion bake --> AnimationClip
 ```
 
 ## What's in this repository
@@ -29,7 +29,7 @@ usdRig v0.2.0 files (format 32); it refuses them, and files from any other usdRi
 | --- | --- |
 | `Packages/com.usdcharacter.rigexec/` | The package ("RigExec"): runtime, editor importer and tools, EditMode tests. Unity 6000.3 or later, Windows x64, no package dependencies, URP or the built-in pipeline |
 | `Native/` | `rigexec_c`: a flat C API over usdRig's `rigExecRuntime`, built from a usdRig checkout into `rigexec_c.dll`, which the package loads through P/Invoke. Also `rigexec_dump`, a console tool |
-| `MotionTables/` | The JSON tables the motion bake reads: Kimodo's SOMA skeleton and Unity's Humanoid bones against the Biped's joints and controls |
+| `MotionTables/` | The Biped's Humanoid tables: `unity_humanoid.json` (Unity's Humanoid bones on the Biped's joints, for the Avatar) and `humanoid_proxy.json` (the proxy skeleton against the Biped's joints and controls, for the motion bake) |
 | `Scripts/prepare_rig.py` | Writes a character's `.rigmesh` (and optionally its `.humanoid.json`) from a usdRig stage. Runs under usdRig's Python |
 | `Scripts/usdrig_env.bat` | Finds usdRig's environment for the rig preparation |
 | `prepare_biped.bat` | Rebuilds the example's rig data from usdRig's Biped |
@@ -91,10 +91,11 @@ disk (`Packages/com.usdcharacter.rigexec/package.json`), and copy `<name>.rigexe
   when off screen.
 - **Humanoid.** With a `.humanoid.json` beside the `.rigexec`, the import builds a Humanoid Avatar on
   a hidden proxy skeleton placed on the rig's rest joints.
-- **Motion onto the controls.** A Unity Humanoid clip, or a clip from NVIDIA's Kimodo (`.npz`), is
-  baked onto the controls as an ordinary, editable AnimationClip: in place with root motion by
-  default, planted feet pinned, IK legs and FK arms. A table can offer choices, such as how the
-  clavicles follow, and a saved clip records the ones it was baked with.
+- **Motion onto the controls.** A Unity Humanoid clip is baked onto the controls as an ordinary,
+  editable AnimationClip: in place with root motion by default, planted feet pinned, IK legs and FK
+  arms. A table can offer choices, and a saved clip records the ones it was baked with. Motion from
+  another skeleton comes in through a motion reader (`RigMotionReader`, registered with
+  `RigMotionBake.Register`), which the bake then treats like a Humanoid clip.
 - **A built player needs nothing else.** The imported asset carries both files' bytes and the
   player opens them from memory.
 - **Which usdRig, in words.** The library says which usdRig commit and `.rigexec` format it plays;
@@ -123,14 +124,14 @@ centimetres, right-handed; Unity is metres and left-handed, so x is negated and 
 - **The native library is not committed.** Run `build_native.bat` first.
 - **The `.rigmesh` comes from outside Unity.** `Scripts/prepare_rig.py` writes it from a usdRig
   stage. Any tool that writes the documented format will do.
-- **The motion tables are for the Biped's controls.** Kimodo clips move no fingers: the Kimodo table
-  maps no finger joints. Humanoid clips are baked onto the controls, not played live.
-- **No textures.** Materials get the model's preview-surface colour, roughness and metallic. UVs
-  are kept, so textures can be added to the materials by hand.
+- **The motion tables are for the Biped's controls.** Humanoid clips are baked onto the controls, not
+  played live.
+- **Base colour only.** Materials get the model's preview-surface colour, roughness and metallic,
+  and the base colour image the `.rigmesh` names for a slot. Other textures can be added to the
+  materials by hand; UVs are kept.
 - **Smooth normals.** Normals are recomputed from the posed points every evaluation. Hard edges and
   authored normals are not kept.
 
 ## Licence
 
-MIT, as the repository's `LICENSE`. See `NOTICE` for usdRig and for the terms of the motion sources
-the bake reads.
+MIT, as the repository's `LICENSE`. See `NOTICE` for usdRig and for the motion tables.

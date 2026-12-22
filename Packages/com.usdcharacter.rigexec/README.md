@@ -53,28 +53,17 @@ that does not know its own commit checks only that the `.rigmesh` names one.
 
 ## Motion table choices
 
-A motion table (for example `kimodo_soma77.json`) can offer choices in `groups` and `options`:
-
-- **Clavicles:** Automatic (the default: the source's clavicles are left out and the rig's auto
-  clavicle lifts them as the upper arm rises), Own rest (the character's own clavicle slope, following
-  the source's shrugs from there) and Match Kimodo (the source's clavicle directions).
-- **Legs:** As before (the default for now), Leg angles and Foot positions.
-  - As before: the travel across the floor is scaled by the ratio of hip heights, and each knee points
-    where the target knee sits off the hip-ankle line.
-  - Leg angles: the rig's own legs at the source's leg angles. The travel is scaled by the ratio of
-    leg lengths, so the steps cover the ground the hips travel; each knee points where the thigh's turn
-    carries it, which holds on a straight leg; a planted foot held by its ball rolls about it.
-  - Foot positions: as Leg angles, but each ankle's target is the source's ankle measured from its hip
-    socket, scaled by that leg's length ratio; the leg IK bends or stretches to reach it.
-
-An option can:
+A motion table can offer choices in `groups` and `options`, such as how the clavicles follow or how
+the legs are carried over. An option can:
 
 - set keys on named bones, such as `"match": "turn"`, where the rig's bone keeps its own rest and
   turns from there;
 - leave controls out of the solve (`unsolved`);
 - change or add held values (`holds`);
-- set the table's own leg keys (`set`): `travel` (`hips` or `legs`), `knee` (`points` or `thigh`),
-  `feet` (`angles` or `positions`) and `footPin` (`rigid` or `roll`). Any other key or value is
+- set the table's own leg keys (`set`): `travel` (`hips`: the travel scaled by the ratio of hip
+  heights; `legs`: by the ratio of leg lengths), `knee` (`points`: each knee's pole from the targets;
+  `thigh`: carried by the thigh's turn), `feet` (`angles`: down the rig's own bones; `positions`: the
+  source's ankle from its hip socket) and `footPin` (`rigid` or `roll`). Any other key or value is
   refused in a sentence, never ignored.
 
 A group the bake names no option of takes its default option, applied in full. The bake window shows
@@ -85,17 +74,13 @@ importer's `userData`, in the shape of the Python clip file's `options`, includi
 `RigMotionBake.ReadRecord` reads that record back. `RigMotionTable.Recorded` reads a record that
 names no table options as each group's `before`.
 
-## Motion clip files
+## Other motion sources
 
-A `.rigmotion` file is a clip already solved for one character: per frame, the values of its controls'
-channels, the channels it holds, and its travel as root curves. Put it beside the character as
-`<character>@<clip>.rigmotion` and it imports as an `AnimationClip` on that character's controls
-(`RigMotionImporter`), keyed the way the motion bake keys its clips, so one Animator plays both. Each
-clip is its own asset; its record (name, source or prompt, frames, the table's choices, the
-calibration) is in its Inspector and `RigMotionBake.ReadRecord`. The importer's Travel setting (on by
-default) writes the travel as root motion, which the character's Animator applies when Apply Root
-Motion is on; off, the clip plays in place. The format is in the plugin repository's
-`docs/motion-clips.md`.
+The bake takes Unity Humanoid clips. Motion from another skeleton comes in through a motion reader
+(`RigMotionReader`): it turns its files into a `RigMotionClip` on its table's skeleton
+(`RigMotionClip.FromFrames`), and once registered (`RigMotionBake.Register`) the bake window, its
+menu, `RigMotionBake.Bake` and `RigMotionBake.BakeToAsset` take those files. The plugin repository's
+`docs/api.md` describes the API.
 
 ## Base colour images
 

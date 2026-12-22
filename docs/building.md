@@ -163,19 +163,16 @@ is not there they are marked ignored, with the reason. What they need:
 | Data | Tests |
 | --- | --- |
 | A **battery** (`battery.json`): a character's `.rigexec` and `.rigmesh`, imported into the project, and a set of poses, each with the input values, the points usdRig's own evaluator gave for it, and every control's frame | `RigExecPlayerTests`, `RigExecFrameTests`, `RigGpuNormalsTests` (points through the player, threaded and serial, CPU and GPU normals); `RigControlTests` (posing through the control Transforms gives the same points and puts every control on its frame); `RigHumanoidTests` (the Avatar); `RigFilesTests` (the refusals, made from the battery's files) |
-| The battery, with the motion tables (`kimodo_soma77.json`, `humanoid_proxy.json`) read from the data folder, else from this repository's `MotionTables` | `RigMotionTests` (synthetic sources baked onto the battery's character: arms level, a flat foot, planted feet, levelled gaze; the table's options); `RigHumanoidMotionTests` (a Humanoid clip baked through the proxy) |
-| **Python motion bakes** (`agreement/walk.npz` and `walk*.motion.json`): a Kimodo walk baked by a Python implementation of the same bake, once per table choice | `RigMotionTests.ThePythonBakeGivesTheseChannels` (the C# bake gives the same channels), `RigMotionTests.ASavedBakeRecordsItsChoices` |
+| The battery, with the motion table `humanoid_proxy.json` read from the data folder, else from this repository's `MotionTables` | `RigHumanoidMotionTests` (a Humanoid clip baked through the proxy onto the battery's character) |
 | An **export from usdRig v0.2.0** (`older/older.rigexec` and `older.rigmesh`) | `RigFilesTests.APlayerGivenAnOlderRigexecSaysItsFormat`, `RigFilesTests.AnOlderExportImportsWithoutItsControlsAndSaysWhy` |
 
-Without any of it, 5 of the 52 tests run and pass: the `.npz` reader
-(`RigMotionTests.TheReaderGivesBackTheArraysAsWritten`, twice) and three that read only the motion
-tables in `MotionTables` (the table's options and choices, and the refusal of an unknown `match`).
-The other 47 are reported as ignored, each with the file it is missing.
+With the reference data, the package's 39 tests run and pass. A test whose data is missing is reported as
+ignored, with the file it is missing.
 
 The battery's JSON gives the paths of the `.rigexec`, the `.rigmesh` and the imported asset, the
 points array compared, the control paths, and per pose a name, the inputs and values set, a file of
 float32 xyz points and a file of float64 4×4 control frames, both in rig space.
 
 `Tests/Editor/RigExecBatch.cs` is a batch-mode driver (pictures of posed characters, per-frame
-costs, motion played back) used by those scripts through `-executeMethod`. It is not needed to use
-the package.
+costs, motion baked and played back, an imported clip played on its character) used by those
+scripts through `-executeMethod`. It is not needed to use the package.

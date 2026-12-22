@@ -47,15 +47,15 @@ Packages/com.usdcharacter.rigexec/
 │   ├── RigGuides.cs                 control guides as gizmos
 │   ├── RigSpace.cs                  rig space to Unity space, the one place
 │   ├── RigHumanoid.cs               the proxy skeleton and its Humanoid Avatar
-│   ├── RigMotion.cs                 motion tables, source clips, the solver
-│   └── RigNpz.cs                    a NumPy .npz reader (Kimodo clips)
+│   └── RigMotion.cs                 motion tables, source clips, the solver
 ├── Editor/                          assembly RigExec.Editor, namespace RigExec.Editor
-│   ├── RigExecImporter.cs           ScriptedImporter for .rigexec (version 4)
+│   ├── RigExecImporter.cs           ScriptedImporter for .rigexec (version 5)
 │   ├── RigExecInspectors.cs         the player's and the importer's inspectors
 │   ├── RigControlEditor.cs          a control's channels in its Inspector
 │   ├── RigExecSample.cs             Tools > RigExec > Make Sample Scene
-│   ├── RigMotionBake.cs             the motion bake and its window
-│   └── RigHumanoidSource.cs         a Humanoid clip as a motion source
+│   ├── RigMotionBake.cs             the motion bake, its window, motion readers
+│   ├── RigHumanoidSource.cs         a Humanoid clip as a motion source
+│   └── RigClipCurves.cs             the curves a clip on the controls is made of
 └── Tests/Editor/                    assembly RigExec.Tests, EditMode tests
 ```
 
@@ -383,8 +383,11 @@ character's controls.
   contacts and the gaze. The code knows no joint or control by name.
 - **`RigMotionClip`** is the source motion in rig space: world rotations and positions per frame
   and joint, contact flags, and the root taken out when the travel is to be root motion.
-  `FromKimodo` reads a Kimodo `.npz`; `RigHumanoidSource` plays a Humanoid clip on a copy of the
-  proxy and reads it the same way.
+  `FromFrames` makes one from frames already in rig space. `RigHumanoidSource` plays a Humanoid clip
+  on a copy of the proxy and reads it into one.
+- **`RigMotionReader`** is a kind of motion the bake reads. Humanoid clips are built in; another
+  package adds a reader for its own files with `RigMotionBake.Register`, and the bake window, its
+  menu and `RigMotionBake.Bake` take them. See [api.md](api.md#motion-readers).
 - **`RigMotionMap`** solves the controls frame by frame, stage by stage, against the rig itself:
   each stage executes the rig and moves its controls by what is left between their joints and the
   targets, measured in the spaces the rig put them in. That is repeated over a few sweeps, because
@@ -397,7 +400,8 @@ follow from the hips down the rig's own bone lengths, so the targets have the ch
 proportions. Planted feet are pinned where they land.
 
 A table can offer **options** in **groups**: each option sets keys on named bones, leaves controls
-out of the solve (`unsolved`) and changes or adds held values (`holds`). One option per group is
+out of the solve (`unsolved`), changes or adds held values (`holds`) and sets the table's own leg
+keys (`set`: `travel`, `knee`, `feet`, `footPin`). One option per group is
 taken, the group's default where none is named (`RigMotionTable.WithOptions`). A saved clip records
 what it was baked with (`RigMotionRecord`) in its importer's `userData`. See
 [editor-workflow.md](editor-workflow.md#baking-motion).

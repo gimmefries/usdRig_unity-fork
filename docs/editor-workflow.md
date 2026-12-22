@@ -204,26 +204,27 @@ other.
 
 | Source | Table | Needs |
 | --- | --- | --- |
-| A Kimodo clip (`.npz`, the SOMA 77-joint skeleton) | `MotionTables/kimodo_soma77.json` | The `.npz` under `Assets` (it imports as a plain asset) |
 | A Unity Humanoid clip | `MotionTables/humanoid_proxy.json` | The character's Humanoid Avatar (a Humanoid table beside its `.rigexec`) |
+| A file a motion reader takes | A table of the reader's format | The reader registered (`RigMotionBake.Register`), and the file under `Assets` |
 
 Copy the table into `Assets`, where it imports as a TextAsset. The tables name the Biped's joints
-and controls.
+and controls. Motion readers are code: see [api.md](api.md#motion-readers).
 
-**Opening the window.** Right-click the `.npz` or the Humanoid clip in the Project window and
-choose **RigExec > Bake Motion onto Character...**, or choose **Tools > RigExec > Bake Motion
-Clip...**. The window takes the selected motion, the selected character (or the only one in the
-scene), and a table of the right kind found in the project by name (`kimodo`, `humanoid_proxy`).
+**Opening the window.** Right-click the Humanoid clip in the Project window and choose **RigExec >
+Bake Motion onto Character...**, or choose **Tools > RigExec > Bake Motion Clip...**. The window
+takes the selected motion, the selected character (or the only one in the scene), and a table of
+the motion's format found in the project by the reader's search (`humanoid_proxy` for a Humanoid
+clip).
 
 | Field | Default | Meaning |
 | --- | --- | --- |
-| Motion | the selection | A Kimodo `.npz` or a Humanoid clip in the project |
+| Motion | the selection | A Humanoid clip in the project, or a file a registered reader takes |
 | Character | the selection | A scene instance of an imported `.rigexec`, with its controls |
 | Motion table | found by name | The table for the motion's kind |
-| One popup per group | the group's default | The table's choices, such as Clavicles (below) |
+| One popup per group | the group's default | The table's choices, if it has any (below) |
 | Travel | InPlace | InPlace: the travel and turn come out of the pose and are written as root motion. Travel: the travel stays in the body controls |
 | Sweeps | 3 | Passes over the solving stages per frame (1 to 8). The first frame starts from rest and gets three more |
-| Pin feet | on | Hold planted feet where they land: from the clip's contact flags, or for a Humanoid clip from the feet's height and speed |
+| Pin feet | on | Hold planted feet where they land: from the motion's contact flags, or for a Humanoid clip from the feet's height and speed |
 | Level gaze | 0 | The share of the clip's average face pitch to take out (0 to 1); its nods and looks stay |
 | Clip | `<motion>_<character>.anim` beside the motion | Where to write the clip: a path under `Assets/` ending `.anim`. An existing clip there is replaced |
 
@@ -235,40 +236,40 @@ executes it took.
 - The solved controls' position and rotation, one key per source frame, straight lines between.
   On the Biped: the body, chest, neck and head, the legs in IK with their pole vectors and toes,
   the clavicles, and the arms and hands in FK.
-- Held channels, keyed constant, so the clip says what it relies on: the legs' `ikfk` at 1, the
-  arms' at 0, the clavicles' `autoClav` as the choice sets it.
+- Held channels, keyed constant, so the clip says what it relies on. With `humanoid_proxy.json`:
+  the legs' `ikfk` at 1, the arms' at 0, the clavicles' `autoClav` at 0.
 - With Travel InPlace, the root's motion as the generic root motion curves (`MotionT`, `MotionQ`):
   an Animator with Apply Root Motion moves the character with them.
-- From a Kimodo clip, no finger motion: the table maps no finger joints, so the fingers stay at
-  rest. A Humanoid clip drives the finger FK controls. Neither drives the face.
+- A Humanoid clip drives the finger FK controls. It does not drive the face.
 
 ### The table's choices
 
-A table can offer choices in `groups`, each made of `options`. `kimodo_soma77.json` has one group,
-**Clavicles**: how the character's clavicles follow Kimodo's.
-
-| Option | Label | What it does |
-| --- | --- | --- |
-| `ownClavicles` | Own rest (the default) | The clavicles keep the character's own rest slope while Kimodo's are at their default (a horizontal bone level with the shoulder), and follow Kimodo's shrugs and reaches from there. Auto clavicle is held at 0 |
-| `matchClavicles` | Match Kimodo | The clavicles take Kimodo's clavicle directions: level with the shoulder at rest, so the shoulders sit higher than the character's own. Auto clavicle is held at 0. What every bake did before Own rest became the default |
-| `autoClavicles` | Automatic | Kimodo's clavicles are left out: the clavicle controls stay at the rig's defaults, and the rig's auto clavicle (held at 1) lifts them as the upper arm rises. The upper arm still matches Kimodo's |
+A table can offer choices in `groups`, each made of `options`. `humanoid_proxy.json` has none; a
+table of your own can, for example one group for how the clavicles follow and one for how the legs
+are carried over.
 
 An option can set keys on named bones (such as `"match": "turn"`: the rig's bone keeps its own rest
-and turns from there), leave controls out of the solve (`unsolved`), and change or add held values
-(`holds`). The window shows one popup per group, with the table's default selected. From code, pass
-the option names to `RigMotionBake.Bake` (`options`), or apply them with
+and turns from there), leave controls out of the solve (`unsolved`), change or add held values
+(`holds`), and set the table's own leg keys (`set`): `travel` (`hips` or `legs`), `knee` (`points`
+or `thigh`), `feet` (`angles` or `positions`) and `footPin` (`rigid` or `roll`). Any other key or
+value is refused in a sentence. The window shows one popup per group, with the table's default
+selected. From code, pass the option names to `RigMotionBake.Bake` (`options`), or apply them with
 `RigMotionTable.WithOptions`. An option the table has not, or two options of one group, are refused
 with a sentence saying so.
 
 ### The record
 
-A saved clip records what it was baked with, in its importer's `userData` (the clip's `.meta`):
+A saved clip records what it was baked with, in its importer's `userData` (the clip's `.meta`), for
+example:
 
 ```json
-{"table":"kimodo_soma77.json","rootMotion":"inplace","pinFeet":true,"levelGaze":0.0,"sweeps":3,"tableOptions":["ownClavicles"]}
+{"table":"humanoid_proxy.json","rootMotion":"inplace","pinFeet":true,"levelGaze":0.0,"sweeps":3,"tableOptions":[],"name":"Walk","source":"Walk.fbx","prompt":"","frames":31,"frameRate":30.0,"calibration":"","scale":1.02,"travelScale":1.02}
 ```
 
-`tableOptions` lists every choice made, a group's default included. `RigMotionBake.ReadRecord(clip)`
-reads it back; it returns null for a clip that records nothing. `RigMotionTable.Recorded` says which
-option of each group a record was baked with; a record with no `tableOptions` at all (written before
-the table had choices) reads as each group's `before` option (`matchClavicles` for the clavicles).
+`tableOptions` lists every choice made, a group's default included. `scale` is the rig's hip height
+over the source's, and `travelScale` what the travel across the floor was scaled by.
+`RigMotionBake.ReadRecord(clip)` reads it back; it returns null for a clip that records nothing. A
+package whose importer keeps the record elsewhere registers a reader for it
+(`RigMotionBake.RegisterRecordReader`). `RigMotionTable.Recorded` says which option of each group a
+record was baked with; a record with no `tableOptions` at all (written before the table had
+choices) reads as each group's `before` option.
